@@ -462,7 +462,11 @@ async function cpush(key,v){const g=cs.got&&cs.got[key],r=await fetch(fsUrl(':co
   if(r.status===400||r.status===409){const e=new Error('http '+r.status);e.conflict=1;throw e}
   if(!r.ok)throw new Error('http '+r.status);
   const j=await r.json(),t=(j.writeResults&&j.writeResults[0]&&j.writeResults[0].updateTime)||j.commitTime;if(t)(cs.got=cs.got||{})[key]=t}
+/* Joining a vault from a device that already has data: keep both sides; where both have a value, the cloud wins. */
+const emptyV=x=>x==null||x===''||(typeof x==='object'&&!Object.keys(x).length);
+function jm(r,l){if(!isObj(r)||!isObj(l))return emptyV(r)?l:r;const o={};new Set([...Object.keys(r),...Object.keys(l)]).forEach(k=>{const a=r[k],b=l[k];o[k]=isObj(a)&&isObj(b)?jm(a,b):emptyV(a)?b:a});return o}
 function applyRemote(key,r){const i=key.indexOf('/'),c=key.slice(0,i),id=key.slice(i+1),store=c==='m'?S:c==='d'?S.days:S.weeks,l=store[id];
+  if(cs.join&&l){const m=jm(r,l);store[id]=m;BASE[key]=clone(r);if(!same(m,r))dirty.add(key);return}
   store[id]=dirty.has(key)&&l?m3(BASE[key],l,r):r;BASE[key]=clone(r)}
 async function cpull(){
   if(!cs||pulling)return 0;pulling=true;let n=0;
@@ -476,7 +480,7 @@ async function cpull(){
       seen[key]=1;n++;(cs.got=cs.got||{})[key]=x.document.updateTime;applyRemote(key,data);ch=true}
     if(first){['set','goals','fg'].forEach(id=>{if(!seen['m/'+id]&&S[id]&&(id!=='set'||S.set))dirty.add('m/'+id)});
       Object.keys(S.days).forEach(id=>{if(!seen['d/'+id])dirty.add('d/'+id)});Object.keys(S.weeks).forEach(id=>{if(!seen['w/'+id])dirty.add('w/'+id)})}
-    cs.at=Date.now();csErr='';ready=true;fix();saveLocal();csSave();setSync(dirty.size?'պահվում է…':'սինխրոն է');
+    delete cs.join;cs.at=Date.now();csErr='';ready=true;fix();saveLocal();csSave();setSync(dirty.size?'պահվում է…':'սինխրոն է');
     if(ch){pushPlan();if(!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))render()}
     [...dirty].forEach(push);
   }catch(e){csErr=String(e&&e.message||e);ready=true;setSync('սպասում է ինտերնետի')}
@@ -494,8 +498,7 @@ async function csStart(code,join){
   if(join){try{const rows=(await fsPost('/v/'+vault+':runQuery',{structuredQuery:{from:[{collectionId:'d'}],limit:1}})).filter(x=>x.document);
       if(!rows.length){csErr='Այս կոդով տվյալներ չկան։ Ստուգիր կոդը։';ckey=null;render();return}}
     catch(e){csErr='Ինտերնետ չկա կամ ամպը չի պատասխանում։';ckey=null;render();return}}
-  if(join){dirty.clear();Object.keys(S.days).forEach(id=>dirty.add('d/'+id));Object.keys(S.weeks).forEach(id=>dirty.add('w/'+id))}
-  BASE={};cs={code:c,vault,last:'',got:{},dirty:[]};csSave();setSync('սինխրոնվում է…');render();await cpull();render()}
+  dirty.clear();BASE={};cs={code:c,vault,last:'',got:{},dirty:[]};if(join)cs.join=1;csSave();setSync('սինխրոնվում է…');render();await cpull();render()}
 function csStop(){cs=null;ckey=null;csShow=false;BASE={};try{localStorage.removeItem(CK);localStorage.removeItem(BK2)}catch(e){}setSync('պահվում է սարքում');render()}
 function syncCard(){
   if(!HOSTED)return '';
