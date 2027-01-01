@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Կյանքի մենթոր</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1D6E69">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="Անձնական կյանքի մենթոր և օրվա պլանավորիչ հեռախոսի համար։ Օրը բաժանում է ժամերի, ունի շաբաթվա, ամսվա և տարվա նպատակներ, 21 օրվա ներման ուղի, խորհուրդներ դժվար պահերի համար և գրքերի հիմնական գաղափարները։ Life mentor, daily planner, habit tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;500;600;700&family=Noto+Serif+Armenian:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one phone column, sticky header with a sunrise arc for the day's progress, hour rail, bottom tabs. */
+:root{--bg:#EDF1F4;--card:#FFFFFF;--ink:#15212C;--mute:#5A6978;--line:#D3DBE3;--acc:#1D6E69;--accink:#FFFFFF;--sun:#C97A16;--soft:#E2EEEC;
+--disp:"Noto Serif Armenian",Georgia,serif;--body:"Noto Sans Armenian",system-ui,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0E151D;--card:#17212C;--ink:#E7ECF1;--mute:#93A2B1;--line:#293645;--acc:#5BC0B6;--accink:#06201E;--sun:#F0A94A;--soft:#1B2F31}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0E151D;--card:#17212C;--ink:#E7ECF1;--mute:#93A2B1;--line:#293645;--acc:#5BC0B6;--accink:#06201E;--sun:#F0A94A;--soft:#1B2F31}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--body);display:flex;flex-direction:column;-webkit-text-size-adjust:100%;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--disp);margin:0;text-wrap:balance;line-height:1.25}h2{font-size:20px}h3{font-size:16px}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(16,24,40,.04);min-width:0}
+.mute{color:var(--mute)}.tag{font-size:12px;color:var(--acc);font-weight:600}
+.btn{background:var(--acc);color:var(--accink);border:1px solid var(--acc);border-radius:12px;padding:11px 14px;font-weight:600;min-height:46px;line-height:1.3;text-align:center;max-width:100%;min-width:0;transition:transform .08s,opacity .15s}.btn:active{transform:scale(.985);opacity:.9}.btn.big{min-height:52px;font-size:16px;box-shadow:0 4px 12px rgba(29,110,105,.22)}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+header .who{flex:1;min-width:0}header .date{font-size:13px;color:var(--mute)}
+header h1{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header .date{line-height:1.3}
+#arc{flex:none}#arc text{font:700 12px var(--body);fill:var(--ink);font-variant-numeric:tabular-nums}
+#gear{flex:none;background:var(--bg);border:1px solid var(--line);border-radius:12px;width:44px;height:44px;padding:0;display:grid;place-items:center;color:var(--mute)}#gear[aria-current="page"]{color:var(--acc);border-color:var(--acc)}
+#sync{font-size:11px;color:var(--mute)}
+</style>
+<header>
+  <svg id="arc" width="64" height="42" viewBox="0 0 64 42" aria-hidden="true">
+    <path d="M6 36 A26 26 0 0 1 58 36" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
+    <path id="arcp" d="M6 36 A26 26 0 0 1 58 36" fill="none" stroke="var(--sun)" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 100" pathLength="100"/>
+    <circle id="sun" cx="6" cy="36" r="5" fill="var(--sun)"/>
+    <text id="pct" x="32" y="36" text-anchor="middle">0%</text>
+  </svg>
+  <div class="who"><h1 id="hello">Կյանքի մենթոր</h1><div class="date"><span id="hdate"></span> · <span id="sync">պահվում է սարքում</span></div></div>
+  <button id="gear" data-go="setup" aria-label="Կարգավորումներ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+
+<style>
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 16px 28px;display:flex;flex-direction:column;gap:12px;max-width:560px;width:100%;margin:0 auto}
+.lesson{background:var(--soft);border:0}.lesson p{font:600 16px/1.45 var(--disp);margin:6px 0 0}
+.daynav{display:flex;align-items:center;gap:8px}.daynav h2{flex:1}
+.daynav button{background:var(--card);border:1px solid var(--line);border-radius:10px;width:40px;height:40px;font-size:18px}
+.rail{display:flex;flex-direction:column;gap:8px}
+.blk{display:grid;grid-template-columns:minmax(46px,auto) minmax(0,1fr) auto;gap:10px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.blk .tm{font-variant-numeric:tabular-nums;font-weight:700;font-size:14px}.blk .tm small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.blk h3{font-size:15px;font-family:var(--body);font-weight:600}.blk p{margin:3px 0 0;font-size:13.5px;color:var(--mute)}
+.blk.now{border-color:var(--sun);box-shadow:inset 3px 0 0 var(--sun)}
+.blk.done{opacity:.62}.blk.done h3{text-decoration:line-through}
+.chk{width:32px;height:32px;flex:none;border-radius:50%;border:2px solid var(--line);background:none;color:transparent;font-weight:700;padding:0}
+.chk[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.steps{margin:6px 0 0;padding-left:18px;font-size:13.5px;color:var(--mute)}.steps b{color:var(--ink);font-variant-numeric:tabular-nums}
+.sleep{text-align:center;color:var(--mute);font-size:13px;padding:4px}
+label.f,div.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:var(--mute);min-width:0}
+input[type=text],input[type=time],input[type=number],textarea{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%;min-width:0;font-size:15px;font-weight:400;color:var(--ink);min-height:46px;-webkit-appearance:none;appearance:none}input[type=text]:focus,input[type=time]:focus,input[type=number]:focus,textarea:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px var(--soft)}
+textarea{min-height:92px;resize:vertical}.ck .chk{flex:none}.prx{font:600 16px/1.45 var(--disp);margin:0}.pdots{display:flex;flex-wrap:wrap;gap:6px}.pdots i{font-style:normal;font-size:12px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);color:var(--mute)}.pdots i.on{background:var(--acc);border-color:var(--acc);color:var(--accink)}.pdots i.td{border-color:var(--acc);border-width:2px}.lnk{background:none;border:0;color:var(--mute);font-size:12.5px;text-decoration:underline;padding:4px;flex:none}::placeholder{color:var(--mute,#8a949c);opacity:.75;font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,136px),1fr));gap:10px;align-items:end}.grid2>*{min-width:0}.col{display:flex;flex-direction:column;gap:10px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;min-width:0;border:0;background:none;border-radius:9px;padding:9px 4px;font-weight:600;line-height:1.25;color:var(--mute)}
+.seg button[aria-pressed="true"]{background:var(--acc);color:var(--accink)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:12px}
+.week div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 1px;min-width:0;overflow:hidden}.week b{display:block;font-size:13px;font-variant-numeric:tabular-nums}
+.week .td{border-color:var(--sun)}.week .ok b{color:var(--acc)}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.ck:first-of-type{border-top:0}
+.ck input{width:22px;height:22px;accent-color:var(--acc);flex:none;margin:1px 0 0}.ck span{flex:1;min-width:0}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sun)}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 14px;box-shadow:0 1px 2px rgba(16,24,40,.04);min-width:0}details summary>span:last-child{min-width:0}
+details summary{padding:13px 0;font-weight:600;cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center}
+details summary::-webkit-details-marker{display:none}details summary .n{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-variant-numeric:tabular-nums}
+details.ok summary .n{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+details .in{padding:0 0 14px;display:flex;flex-direction:column;gap:10px}details .in p{margin:0}
+details ol,details ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.days label{position:relative;display:block;min-width:0}.days input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}.days span{display:grid;place-items:center;min-height:44px;padding:4px 0;background:var(--bg);border:1px solid var(--line);border-radius:12px;font-size:12.5px;font-weight:600;color:var(--mute);line-height:1.1;overflow:hidden}.days input:checked+span{background:var(--acc);border-color:var(--acc);color:var(--accink)}.days input:focus-visible+span{outline:2px solid var(--sun);outline-offset:2px}.days.d3{grid-template-columns:repeat(3,minmax(0,1fr))}.days.d3 span{font-size:12.5px;padding:4px 1px;text-align:center}
+main>*{flex-shrink:0}.code{font:700 17px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:12px;text-align:center;overflow-wrap:anywhere;user-select:all}.calmbtn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--soft);color:var(--acc);border:1px solid transparent;border-radius:14px;padding:11px 12px;font-weight:600;min-height:48px;line-height:1.3;min-width:0}.calmbtn svg{flex:none}.calmbtn:active{opacity:.85}
+#br{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px;text-align:center}#br[hidden]{display:none}
+.brc{position:relative;width:min(62vw,250px);aspect-ratio:1;display:grid;place-items:center}#brb{position:absolute;inset:0;border-radius:50%;background:var(--acc);opacity:.92;transform:scale(.5);transition:transform 6s ease-in-out;box-shadow:0 0 0 14px var(--soft)}#brb.in{transform:scale(1);transition-duration:4s}
+#brt{position:relative;font:700 19px/1.2 var(--disp);color:var(--ink);background:var(--card);border-radius:999px;padding:8px 16px;box-shadow:0 2px 8px rgba(16,24,40,.12);max-width:90%}#brn{color:var(--mute);font-size:14px;min-height:42px;max-width:320px}#br .btn{min-width:180px}
+.sect{display:flex;align-items:center;gap:8px}.sect h3{flex:1;min-width:0}.sect svg{flex:none;color:var(--acc)}
+.ans{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:12px}
+.note{font-size:12.5px;color:var(--mute)}
+.rvrow{display:grid;grid-template-columns:minmax(0,1fr) 60px 60px 36px;gap:6px;align-items:center;font-size:14px}.rvrow input{padding:8px 2px;text-align:center}.rvrow input::placeholder{font-size:12px}.df{text-align:right;font-variant-numeric:tabular-nums;color:var(--acc)}
+.part{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}.do{background:var(--soft);border-radius:10px;padding:8px 10px}
+</style>
+<main id="view" tabindex="-1"><div class="card mute">Բացվում է…</div></main>
+
+<style>
+nav{display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{border:0;background:none;padding:7px 1px 8px;font-size:11.5px;font-weight:600;color:var(--mute);border-top:3px solid transparent;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;line-height:1.2}nav button span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}nav svg{flex:none}
+@media (max-width:340px){.days.d3{grid-template-columns:1fr}main{padding-left:12px;padding-right:12px}header{padding-left:12px;padding-right:12px;gap:8px}.card{padding:14px}}
+nav button[aria-current="page"]{color:var(--acc);border-top-color:var(--acc)}
+</style>
+<div id="br" hidden role="dialog" aria-modal="true" aria-label="Շնչառություն"><div class="brc"><i id="brb"></i><b id="brt">Պատրաստվիր</b></div><div id="brn"></div><button class="btn ghost" data-act="brx">Ավարտել</button></div>
+<nav aria-label="Բաժիններ">
+  <button data-go="today"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18a8 8 0 0 1 16 0"/><path d="M2 21h20M12 3v3M4.2 7.2l2 2M19.8 7.2l-2 2"/></svg><span>Այսօր</span></button><button data-go="plan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Պլան</span></button><button data-go="forgive"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Ներում</span></button><button data-go="mentor"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/></svg><span>Մենթոր</span></button><button data-go="books"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.500.5 8 2 1.500-1.500 4-2 8-2v-13c-4 0-6.500.5-8 2zM12 6.500v13"/></svg><span>Գրքեր</span></button>
+</nav>
+
+<script src="deep-t.js"></script>
+<script src="deep-k.js"></script>
+<script src="deep-p.js"></script>
+<script src="deep-f.js"></script>
+<script src="deep-9.js"></script>
+<script src="deep-m.js"></script>
+<script src="deep-h.js"></script>
+<script src="deep-g.js"></script>
+<script src="deep-c.js"></script>
+<script>
+/* ---------- Content: 10 books ---------- */
+const BOOKS=[
+{k:'T',t:'Трансерфинг реальности',a:'Вадим Зеланд',i:[
+'Ճոճանակներ. խմբերն ու գաղափարները սնվում են քո էներգիայով։ Մի՛ կռվիր և մի՛ սնիր. անցիր կողքով կամ պատասխանիր անսպասելի հանգիստ։',
+'Կարևորություն. որքան չափազանց կարևոր ես դարձնում բանը, այնքան այն խանգարվում է։ Իջեցրու կարևորությունը և գործիր։',
+'Ավելորդ պոտենցիալներ. դատելը, մեղքը, իդեալականացումն ու համեմատվելը հավասարակշռող ուժեր են կանչում քո դեմ։',
+'Մեղքի զգացում. մեղավորն ինքն է պատիժ փնտրում և դառնում կառավարելի։ Թույլ տուր քեզ լինել դու, մյուսներին՝ լինել ուրիշ։',
+'Արտաքին մտադրություն. մի՛ ուզիր, վճռիր ունենալ և գործիր հանգիստ, առանց կառչելու։',
+'Սլայդ. ամեն օր պատկերացրու արդեն հասած նպատակը ներսից, որպես քո սովորական կյանք։',
+'Հոգու և մտքի միասնություն. ընտրիր քո նպատակն ու քո դուռը, ոչ թե ուրիշի պարտադրածը։',
+'Մտադրության կոորդինացիա. անհաջող թվացող դեպքն ընդունիր որպես քո օգտին աշխատող. այդպես չես սահում «սև շերտ»։']},
+{k:'NH',t:'Думай и богатей',a:'Наполеон Хилл',i:[
+'Հստակ գլխավոր նպատակ՝ ճշգրիտ ինչ, մինչև երբ և ինչի դիմաց։',
+'Այրվող ցանկություն և հավատ, որոնք սնվում են ամենօրյա ինքնաներշնչումով։',
+'Գրիր նպատակիդ հայտարարությունը և կարդա բարձրաձայն օրը 2 անգամ։',
+'Համառություն. ժամանակավոր պարտությունը վերջնական չէ. փոխիր պլանը, ոչ թե նպատակը։',
+'«Մաստեր մայնդ». միավորվիր մարդկանց հետ, ովքեր լրացնում են քեզ։',
+'Որոշիր արագ, փոխիր դանդաղ, և հաղթիր վախի 6 ուրվականին։']},
+{k:'SV',t:'Сила воли. Как развить и укрепить',a:'Келли Макгонигал',i:[
+'Կամքն ունի 3 ուժ՝ «կանեմ», «չեմ անի», «ուզում եմ»։ Դժվար պահին հիշիր «ուզում եմ»-դ՝ մեծ նպատակը։',
+'Դադար և պլան. գայթակղության պահին դանդաղեցրու շունչը մինչև 4–6 շունչ րոպեում։',
+'Քունը, շարժումը և մեդիտացիան կամքի ուժի հիմքն են. հոգնած ուղեղը զիջում է։',
+'Ինքնաքննադատությունը թուլացնում է. սայթաքելուց հետո ներիր քեզ, այդպես ավելի արագ ես վերադառնում։',
+'10 րոպեի կանոն. սպասիր 10 րոպե, հետո որոշիր։ Ցանկությունն ալիք է, այն անցնում է։',
+'Լավ արարքը վատի թույլտվություն չէ. մի՛ «պարգևատրիր» քեզ նպատակիդ դեմ գնացող բանով։']},
+{k:'AH',t:'Атомные привычки',a:'Джеймс Клир',i:[
+'Ամեն օր 1%-ով լավ. փոքր քայլերը տարվա մեջ բազմապատկվում են։',
+'Ինքնություն. ամեն քայլ ձայն է այն մարդու օգտին, որը դառնում ես։',
+'4 օրենք. դարձրու սովորությունը տեսանելի, գրավիչ, հեշտ և հաճելի։',
+'2 րոպեի կանոն. նոր սովորությունը սկսիր 2 րոպեից պակաս տևող տարբերակով։',
+'Միջավայր. լավը դիր աչքի առաջ, վատը հեռացրու։',
+'Երբեք 2 անգամ անընդմեջ. 1 բաց թողնելը դեպք է, 2-ը՝ նոր սովորության սկիզբ։']},
+{k:'MU',t:'Магия утра',a:'Хэл Элрод',i:[
+'Օրը հաղթում է առավոտը. առաջին ժամը տուր քեզ, ոչ թե հեռախոսին։',
+'6 քայլ՝ լռություն, հաստատումներ, պատկերացում, շարժում, ընթերցում, գրառում։',
+'Զարթնիր առաջին զանգից. զարթուցիչը դիր հեռու, խմիր ջուր, լվացվիր։',
+'Ժամանակ չկա՞. արա 6 րոպեանոց տարբերակը՝ յուրաքանչյուր քայլին 1 րոպե։',
+'Ինչը չես կարող փոխել, ընդունիր. 5 րոպե զգա, հետո շարժվիր առաջ։']},
+{k:'BR',t:'К чёрту всё! Берись и делай!',a:'Ричард Брэнсон',i:[
+'Վերցրու և արա. մի՛ սպասիր կատարյալ պահի, փորձիր և սովորիր ընթացքում։',
+'Ապրիր հաճույքով. եթե գործը ուրախություն չի տալիս, փոխիր մոտեցումը։',
+'Եղիր համարձակ, բայց հաշվարկիր ռիսկը և պաշտպանիր թիկունքդ։',
+'Կանգնիր քո ոտքերի վրա և մարտահրավեր նետիր ինքդ քեզ։',
+'Գնահատիր ընտանիքն ու ընկերներին, հարգիր մարդկանց և արա բարիք։']},
+{k:'BV',t:'Самый богатый человек в Вавилоне',a:'Джордж Клейсон',i:[
+'Նախ վճարիր քեզ. ամեն եկամտի առնվազն 10%-ը պահիր։',
+'Ապրիր մնացած 90%-ով. վերահսկիր ծախսերը, տարբերիր կարիքը ցանկությունից։',
+'Ստիպիր փողին աշխատել, և թող բերածն էլ աշխատի։',
+'Պահպանիր գումարը կորստից. ներդիր միայն այն, ինչ հասկանում ես, և խորհրդակցիր գիտակ մարդու հետ։',
+'Մեծացրու վաստակելու ունակությունդ. սովորիր և դարձիր ավելի հմուտ։']},
+{k:'RD',t:'Богатый папа, бедный папа',a:'Роберт Кийосаки',i:[
+'Հարուստները չեն աշխատում փողի համար, փողն է աշխատում նրանց համար։',
+'Ակտիվը փող է բերում գրպանդ, պասիվը՝ հանում։ Գնիր ակտիվներ։',
+'Ֆինանսական գրագիտությունը կարևոր է աշխատավարձի չափից։',
+'Զբաղվիր քո գործով. հիմնական աշխատանքի կողքին կառուցիր քո ակտիվների սյունակը։',
+'Աշխատիր սովորելու համար. վաճառք, շփում, կառավարում։']},
+{k:'FS',t:'Путь к финансовой свободе',a:'Бодо Шефер',i:[
+'Վերցրու ամբողջ պատասխանատվությունը. քո եկամուտը քո որոշումների արդյունքն է։',
+'Մի՛ մորթիր ոսկե ձու ածող սագին. կուտակածը չեն ծախսում, ապրում են բերածով։',
+'Խնայիր 10% և ավելի, իսկ եկամտի ամեն աճի կեսն ուղղիր խնայողությանը։',
+'Սպառողական պարտք մի՛ վերցրու. եղածը մարիր քայլ առ քայլ՝ զուգահեռ խնայելով։',
+'Պահիր հաջողությունների օրագիր և սովորիր քեզնից առաջ անցածներից։']},
+{k:'PM',t:'Психология денег',a:'Морган Хаузел',i:[
+'Ամեն մարդ փողի հետ վարվում է իր ապրած փորձից ելնելով. ոչ ոք խելագար չէ։',
+'Բախտ և ռիսկ. ոչ ամեն արդյունք է որոշման հետևանք, մի՛ դատիր միայն արդյունքով։',
+'Հարստությունն այն է, ինչ չես ծախսել. ցուցադրվողը հարստություն չէ։',
+'Թող «սխալի տեղ». պլանավորիր այնպես, որ դիմանաս, եթե պլանը չաշխատի։',
+'Ժամանակն է գլխավոր ուժը. մի՛ ընդհատիր կուտակումը առանց պատճառի։',
+'Փողի բարձրագույն պտուղը ժամանակիդ տերը լինելն է։ Իմացիր քո «բավականը»։']},
+{k:'P48',nd:1,t:'48 законов власти',a:'Роберт Грин',i:[
+'Խոսիր անհրաժեշտից քիչ. ավելորդ խոսքը թուլացնում է դիրքդ։',
+'Հաղթիր գործով, ոչ վեճով. արդյունքն ավելի համոզիչ է, քան փաստարկը։',
+'Պահպանիր հեղինակությունդ. այն քո գլխավոր կապիտալն է։',
+'Պլանավորիր մինչև վերջ և կենտրոնացրու ուժերդ 1 կետի վրա։',
+'Մի՛ մեկուսացիր և զգույշ եղիր «անվճար» բաներից։',
+'Այս օրենքներն օգտագործիր պաշտպանվելու համար. ճանաչիր խաղը, որ խամաճիկ չդառնաս։']},
+{k:'KH',t:'Подсознание может всё',a:'Джон Кехо',i:[
+'Մտքերը իրական ուժ են. ինչի վրա կենտրոնանում ես, դա ուժեղանում է կյանքումդ։',
+'Պատկերացում. ամեն օր 5 րոպե տես նպատակդ որպես արդեն կատարված։',
+'Հաստատում. կարճ դրական նախադասություն, որը կրկնում ես, նույնիսկ եթե դեռ չես հավատում։',
+'Նկատիր հաջողություններդ. հաջողությունը նոր հաջողություն է բերում։',
+'Ընտրիր համոզմունքներդ գիտակցաբար և արմատավորիր կրկնությամբ։',
+'Փոփոխությունն ուշանում է. շարունակիր ամենօրյա մարզումը և մի՛ հանձնվիր։']},
+{k:'YT',t:'Язык телодвижений. Как читать мысли окружающих',a:'Аллан Пиз',i:[
+'Կարդա ժեստերի խումբը և իրավիճակը, ոչ թե մեկ ժեստը։',
+'Բաց ափերը և բաց դիրքը վստահություն են ներշնչում։',
+'Խաչած ձեռքերը պատնեշ են. մարդուն տուր ինչ-որ բան ձեռքը, որ բացվի։',
+'Ձեռքը դեմքին տանելը հաճախ կասկածի կամ անկեղծ չլինելու նշան է, բայց մեկ նշանը ապացույց չէ։',
+'Նրբորեն կրկնիր դիմացինի դիրքը. դա մտերմություն է ստեղծում։',
+'Համոզելու համար նստիր անկյունային դիրքով, ոչ դեմ առ դեմ։']},
+{k:'FL',nl:1,t:'Искусство чтения по лицу',a:'Мак Фулфер',i:[
+'Ըստ հեղինակի՝ դեմքի գծերը ցույց են տալիս հակումներ, կնճիռները՝ սովորական հույզեր։',
+'Ոչ մի գիծ լավ կամ վատ չէ. ամեն հատկություն ունի ուժեղ և թույլ կողմ։',
+'Նայիր ամբողջ դեմքին և մարդու վարքին, ոչ թե մեկ գծի։',
+'Դեմքի ընթերցումը գիտականորեն հաստատված չէ. օգտագործիր որպես դիտողականության մարզում, ոչ թե դատավճիռ։']},
+{k:'GT',t:'7 принципов счастливого брака',a:'Джон Готтман',i:[
+'Երջանիկ զույգի հիմքը խորը ընկերությունն ու փոխադարձ հարգանքն են։',
+'Խուսափիր 4 «հեծյալից»՝ քննադատություն, արհամարհանք, արդարանալ, լռության պատ։',
+'Պատասխանիր ուշադրության փոքր հայտերին. ամեն պատասխան ավանդ է հուզական հաշվին։',
+'Դժվար զրույցը սկսիր մեղմ՝ քո զգացմունքից, ոչ թե մեղադրանքից։',
+'Ամեն երեկո 20 րոպե զրույց օրվա մասին. լսիր և կողմ եղիր, խորհուրդ մի՛ տուր։',
+'Ունեցեք ձեր ծեսերը և շաբաթական 2 ժամ միասին։']},
+{k:'CV',t:'7 навыков высокоэффективных семей',a:'Стивен Кови',i:[
+'Ընտանիքը հաճախ շեղվում է կուրսից. կարևորը ունենալ նպատակակետ և վերադառնալ։',
+'Գրեք ընտանիքի առաքելությունը միասին։',
+'Շաբաթական ընտանեկան ժամ և առանձին ժամանակ ամեն անդամի հետ։',
+'Նախ հասկացիր, հետո եղիր հասկացված։',
+'Արա ավանդներ հուզական հաշվին՝ բարություն, ներողություն, պահած խոստում։',
+'Ընտանիքում կամ հաղթում են բոլորը, կամ ոչ ոք։']},
+{k:'DC',t:'Как перестать беспокоиться и начать жить',a:'Дейл Карнеги',i:[
+'Ապրիր միայն այսօրվա չափով. անցյալի և ապագայի դռները փակ են։','Հարցրու՝ ո՞րն է ամենավատը, ընդունիր այն, հետո հանգիստ լավացրու։','Գրիր հոգսը թղթին՝ խնդիր, պատճառ, լուծումներ, որոշում, և գործիր։','Զբաղված եղիր. միտքը չի կարող միաժամանակ անհանգստանալ և աշխատել։','Համակերպվիր անխուսափելիի հետ և մի՛ սղոցիր թեփը։','Հաշվիր բարիքներդ, ոչ թե դժբախտություններդ։','Հանգստացիր մինչև հոգնելը և թուլացրու մարմինդ աշխատանքի ժամանակ։']},
+{k:'ET',t:'Сила настоящего',a:'Экхарт Толле',i:[
+'Դու քո մտքերը չես. դու նա ես, ով նկատում է դրանք։','Կյանքը տեղի է ունենում միայն հիմա. տագնապը ապրում է ապագայում, մեղքը՝ անցյալում։','Հարցրու՝ հենց այս պահին խնդիր կա՞։','Շունչը և մարմնի ներքին զգացողությունը ամենաարագ ճանապարհն են դեպի հիմա։','Մի՛ դիմադրիր նրան, ինչ կա. ընդունիր, հետո գործիր։','Ամեն իրավիճակում 3 ելք կա՝ հեռանալ, փոխել կամ ընդունել։','Հին ցավը թուլանում է, երբ այն դիտում ես առանց դատելու։']},
+{k:'KM',t:'Манипулирование людьми',a:'Александр Корсун',i:[
+'Առաջին տպավորությունը ձևավորվում է մոտ 30 վայրկյանում. պատրաստվիր դրան։',
+'Իմիջը պետք է համապատասխանի դիմացինի սպասելիքներին և աշխատի քո նպատակի համար։',
+'Զրույցը ամենահեշտ սկսվում է ընդհանուր իրավիճակից կամ ընդհանուր հետաքրքրությունից։',
+'Ուրիշի խոսքից կազմած կարծիքը ստուգիր քո դիտարկումով։',
+'Ճանաչիր ազդելու հնարքները, որ քեզ չկառավարեն, և պահիր ուրիշի գաղտնիքը։']}];
+/* ---------- Synthesis: one conclusion from all books ---------- */
+const ONE='Հստակ նպատակ, հանգիստ միտք, ամենօրյա փոքր քայլ, առողջ մարմին, ներված անցյալ, խնայված փող, սիրված մարդիկ։';
+const RULES=[
+['Նախ միտքը, հետո կյանքը','Ինչի վրա պահում ես ուշադրությունդ, դա աճում է։ Պահիր այն ուզածիդ վրա, ոչ թե վախերիդ։',['NH','T','KH','MU'],'Առավոտյան ծեսի պատկերացումը և գլխավոր նպատակի ընթերցումը։'],
+['Իջեցրու կարևորությունը և գործիր','Չափազանց կարևոր դարձրած նպատակը կաշկանդում է։ Ունեցիր պահեստային պլան և արա քայլը հանգիստ։',['T','BR','PM'],'«Օրվա գլխավոր գործը» բլոկը։'],
+['Փոքր քայլ ամեն օր','Արդյունքը գալիս է կուտակումից՝ 1% օրական, սկսած 2 րոպեից, և երբեք 2 անգամ անընդմեջ բաց չթողնել։',['AH','NH','KH','PM'],'Օրվա նշումները և շարքը։'],
+['Մարմինը և առավոտը հիմքն են','Առանց քնի, շարժման և առավոտյան ժամի կամքի ուժ չկա։',['MU','SV','T'],'Ծեսը, մարզումը, «Առանց էկրանի» բլոկը։'],
+['Ներիր և շարունակիր','Մեղքն ու ինքնադատումը թուլացնում են։ Ընդունիր սխալը, ներիր քեզ և ուրիշներին, արա հաջորդ ճիշտ քայլը։',['T','SV','PM','MU'],'«Ներում» բաժնի 21 օրը։'],
+['Մի՛ սնիր ճոճանակները','Վեճ, վատ լուր, նյարդայնացնող մարդ. անցիր անտարբեր, խոսիր քիչ, պահիր հեղինակությունդ։',['T','P48'],'Աշխատանքի բլոկը և «Մենթոր» բաժնի պատասխանները։'],
+['Նախ վճարիր քեզ','Ամեն եկամտից առնվազն 10%-ը նախ խնայողության, ապրիր մնացածով, սպառողական պարտք մի՛ վերցրու։',['BV','FS','RD'],'Շաբաթվա և ամսվա պարտադիրը։'],
+['Կառուցիր ակտիվներ և մեծացրու քո արժեքը','Սովորիր, զարգացրու քո գործը, թող փողն աշխատի, և միշտ թող սխալի տեղ։',['RD','NH','FS','BV','PM'],'«Քո գործը և փողը» և «Սովորել» բլոկները։'],
+['Ընտրիր քո նպատակը','Ոչ թե «պետք է» և պրեստիժ, այլ այն, ինչից հոգիդ թեթևանում է։ Հետո պլանավորիր մինչև վերջ և կենտրոնացրու ուժերդ։',['NH','T','P48','BR'],'«Պլան» բաժնի գլխավոր նպատակը և տարվա նպատակները։'],
+['Մարդիկ առաջին տեղում','Տուր ուշադրություն և կարևորության զգացում, լսիր առանց ուղղելու, ամեն օր ժամանակ տուր մտերիմներիդ։',['GT','CV','T','KH','NH','BR','PM'],'«Առավոտ միասին», «Երեկո միասին», ընտանեկան ժամ, ընտանիքի առաքելություն։'],
+['Կարդա մարդկանց, բայց մի՛ դատիր','Նայիր ժեստերի խմբին և իրավիճակին, պահիր բաց դիրք, ճանաչիր ազդելու հնարքները, որ քեզ չկառավարեն։',['YT','FL','KM','P48'],'Հանդիպումներից առաջ՝ «Մենթոր» բաժինը։'],
+['Ժամանակն ու համբերությունը հաղթում են','Փոփոխությունն ուշանում է. հայելին արձագանքում է ուշացումով, կուտակումն աշխատում է տարիներով։ Մի՛ ընդհատիր։',['NH','T','KH','PM','AH'],'Շաբաթվա, ամսվա և տարվա ամփոփումները։']];
+const CONFL=[
+['Այրվող ցանկություն, թե բաց թողնել','Хилл-ը և Кехо-ն ասում են՝ ցանկացիր ուժեղ և պատկերացրու, Зеланд-ը՝ մի՛ կառչիր։ Եզրակացություն՝ նպատակը պահիր հստակ և կարդա ամեն օր, բայց արդյունքին մի՛ կառչիր վախով. վճռականություն առանց լարման։'],
+['Իշխանություն, թե անկեղծություն','Грин-ը և Корсун-ը սովորեցնում են ազդել մարդկանց վրա, Зеланд-ը և Кехо-ն՝ տալ և գնահատել։ Եզրակացություն՝ հնարքները իմացիր պաշտպանվելու համար, իսկ մտերիմների հետ եղիր բաց։'],
+['Համարձակություն, թե զգուշություն','Брэнсон-ը կոչ է անում ռիսկի, Хаузел-ը և Клейсон-ը՝ զգուշության։ Եզրակացություն՝ փորձիր համարձակ, բայց փոքր չափով, և միշտ թող սխալի տեղ։'],
+['Ջանք, թե հոսանք','Макгонигал-ը և Клир-ը խոսում են կարգապահության մասին, Зеланд-ը՝ հոսանքով գնալու։ Եզրակացություն՝ սովորությունները պահիր կարգապահությամբ, իսկ արդյունքին մի՛ կառչիր։']];
+/* ---------- Concrete plan: year by months, month by weeks, week by days ---------- */
+const MPLAN=[
+['Հիմք',['Առավոտյան ծեսը արված է ամեն օր՝ կարճ կամ լրիվ տարբերակով','Գլխավոր նպատակը գրված է և կարդացվում է օրը 2 անգամ','Ներման 21 օրվա ուղին ավարտված է','Ծախսերը գրանցվում են ամեն օր, և առաջին 10%-ը մի կողմ է դրված']],
+['Մարմին և կամք',['3 մարզում շաբաթական՝ 4 շաբաթ անընդմեջ','Քուն 7–8 ժամ, նույն ժամին պառկել և արթնանալ','1 վատ սովորություն փոխարինված է լավով՝ 4 օրենքով','1 շաբաթ առանց բացասական լրահոսի']],
+['Փողի հիմք',['Ամսվա բյուջեն կազմված է՝ 10% խնայողություն, մնացածը ծախս','Պարտքերի ցուցակը և մարման պլանը գրված են','Ակտիվների և պասիվների ցուցակը կազմված է','Եռամսյակի ամփոփում. ինչ թողնել, ինչ ավելացնել']],
+['Եկամտի աճ',['Ընտրված է 1 հմտություն, և ամեն շաբաթ 3 ժամ սովորում եմ այն','Գրված են 3 եղանակ, որոնցով ավելի օգտակար եմ աշխատանքում','Շաբաթական 5 ժամ իմ գործի վրա','Կազմված է խումբ 2 մարդու հետ, և եղել է առաջին հանդիպումը']],
+['Մարդիկ',['Ամեն օր 30 րոպե զրույց մտերիմների հետ, առանց հեռախոսի','Շաբաթական 2 անգամ միասին դուրս գալ','Շաբաթական 1 նոր ծանոթություն կամ վերականգնված կապ','15 րոպե օրական դիտել մարդկանց ժեստերը և ստուգել եզրակացությունս']],
+['Կես տարվա ամփոփում',['6 ոլորտը գնահատված են 1–10, համեմատված հունվարի հետ','Պահուստը մոտեցել է 1 ամսվա ծախսին','1 մինի-ճամփորդություն կամ նոր վայր','Երկրորդ կիսամյակի 3 գլխավոր նպատակը գրված են']],
+['Ճամփորդություն և էներգիա',['1 մեծ ճամփորդություն կամ 3 նոր վայր','1 շաբաթ առանց ավելորդ էկրանի երեկոյան','3 անավարտ գործ ավարտված են կամ հանված','Ամեն օր 30 րոպե դրսում']],
+['Ակտիվներ',['Եկամտի աճի կեսը գնում է խնայողությանը','Ընտրված է 1 ակտիվ, և ամեն շաբաթ աշխատում եմ դրա վրա','Պահուստը մոտեցել է 2 ամսվա ծախսին','Ոչ մի նոր սպառողական պարտք']],
+['Հմտություն և հեղինակություն',['Ապրիլին սկսած հմտությունը կիրառված է իրական գործում','Աշխատանքում 1 արդյունք, որը տեսանելի է բոլորին','Բոլոր խոստումները կատարված են ժամանակին','Պատրաստված է խոսակցություն եկամտի բարձրացման մասին']],
+['Համառություն',['2 հիմնական սովորություն՝ 30 օր առանց 2 անգամ անընդմեջ բաց թողնելու','Գրված է ամենաուժեղ վախս և 1 որոշում դրա դեմ','1 մարտահրավեր, որից վախենում էի, արված է','Չաշխատած պլանը փոխարինված է նորով, նպատակը նույնն է']],
+['Շնորհակալություն և մտերիմներ',['Շնորհակալություն հայտնված է 5 մարդու','Ներման ուղուց կրկնված են ինձ ամենաշատ օգնած 7 օրը','1 առանձնահատուկ օր մտերիմների հետ','1 բարի գործ, որի մասին ոչ ոքի չեմ պատմում']],
+['Տարվա ամփոփում',['«Տարվա ամփոփում» բաժինը լրացված է','Պահուստը մոտեցել է 3 ամսվա ծախսին','Հաջորդ տարվա գլխավոր նպատակը գրված է','Տարվա հաղթանակները նշված են մտերիմների հետ']]];
+const DOW=['Հանգիստ, շաբաթվա ամփոփում և հաջորդ շաբաթվա 3 նպատակը','Շաբաթվա սկիզբ. գրիր 3 նպատակը և արա ամենադժվարի առաջին քայլը','Քո գործը. 1 կոնկրետ քայլ եկամտի աճի համար','Սովորել. 30–60 րոպե ամսվա հմտությունը կամ գիրքը','Մարդիկ. կապ հաստատիր 1 մարդու հետ, ով օգտակար է նպատակիդ','Փող. գրանցիր շաբաթվա եկամուտն ու ծախսը և փոխանցիր 10%-ը','Միասին դուրս գալ և երկար մարզում կամ քայլք'];
+const wom=d=>Math.floor((d.getDate()-1)/7);
+const wkFocus=d=>{const w=wom(d);return w>3?'Ամսվա ամփոփում և հաջորդ ամսվա պատրաստում':MPLAN[d.getMonth()][1][w]};
+const ladder=d=>`<div class="card col"><h3>Պլանի շղթան</h3><div><span class="tag">Ամիս · ${MNM[d.getMonth()]}</span><br>${MPLAN[d.getMonth()][0]}</div><div><span class="tag">Շաբաթ ${Math.min(5,wom(d)+1)}</span><br>${wkFocus(d)}</div><div><span class="tag">Օր · ${WD[d.getDay()]}</span><br>${DOW[d.getDay()]}</div></div>`;
+const calmTurn=n=>{const b=(S.set&&S.set.bal)||'eq';return b==='calm'?n%3!==0:b==='work'?n%3===0:n%2===0};
+const dayLesson=d=>{const n=doy(d)+d.getFullYear(),c=calmTurn(n),a=c?LC:LP;return Object.assign({c},a[(n*37)%a.length])};
+const CALMP=['1 րոպե. 6 դանդաղ շունչ, ներշնչիր 4 վայրկյան, արտաշնչիր 6։ Ուսերդ թուլացրու։','Հարցրու քեզ՝ հենց այս պահին խնդիր կա՞։ Եթե ոչ, վերադարձիր գործին հանգիստ։','Իջեցրու կարևորությունը. սա ընդամենը 1 գործ է, ոչ թե ամբողջ կյանքդ։','Ապրիր միայն այսօրվա չափով. վաղվա հոգսը թող վաղվան։','Զգա ոտքերդ հատակին և ձեռքերդ. 3 շունչ ամբողջ ուշադրությամբ։','Հիշիր 1 բան, որի համար հենց հիմա շնորհակալ ես։','Թուլացրու ծնոտդ, ուսերդ և աչքերդ. 20 վայրկյան նայիր հեռուն։'];
+const CALMBTN='<button class="calmbtn" data-act="breath"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3.500"/></svg><span>Հանգստացիր հիմա · 2 րոպե</span></button>';
+const PRAC=[
+[['Զարթնելուց հետո առաջին 10 րոպեն նույն հերթականությամբ՝ 1 բաժակ ջուր, 1 րոպե լռություն, 1 էջ գիրք։','MU'],['Առավոտյան և քնելուց առաջ բարձրաձայն կարդա գլխավոր նպատակդ և 1 րոպե պատկերացրու այն որպես արդեն եղած։','NH'],['Երբ բռնում ես քեզ ինքնաքննադատելիս, ասա՝ «Ես ինձ թույլ եմ տալիս լինել ինքս և սխալվել», և շարունակիր գործը։','T'],['Ամեն երեկո գրանցիր օրվա բոլոր ծախսերը՝ մինչև վերջին դրամը։','BV']],
+[['Ամեն օր 10 րոպե շարժում նույն ժամին. մարզման օրը՝ լրիվ մարզում, մյուս օրերին՝ քայլք կամ ձգումներ։','AH'],['Պառկիր նույն ժամին. քնելուց 30 րոպե առաջ հեռախոսը դիր լիցքի՝ մահճակալից հեռու։','SV'],['Երբ գալիս է վատ սովորության ցանկությունը, սպասիր 10 րոպե և արա դրա փոխարինողը։','SV'],['Ոչ մի լրահոս և սոցցանցի ժապավեն մինչև կեսօր. փոխարենը՝ գիրք կամ լռություն։','T']],
+[['Ամեն եկամտից նույն օրը առաջին 10%-ը մի կողմ դիր, հետո նոր ծախսիր։ Ամեն երեկո ստուգիր բյուջեն։','BV'],['Ամեն գնումից առաջ հարցրու՝ սա կարի՞ք է, թե ցանկություն։ Ցանկությունը հետաձգիր 24 ժամ։','BV'],['Ամեն երեկո 5 րոպե գրիր՝ այսօր փողս գնաց ակտիվի՞, թե պասիվի։','RD'],['Ամեն երեկո գրիր 1 բան, որ այս եռամսյակում աշխատեց, և 1 բան, որ կթողնես։','AH']],
+[['Ամեն օր 30 րոպե նույն ժամին սովորիր ընտրած հմտությունը, առանց հեռախոսի։','AH'],['Ամեն օր աշխատանքում արա 1 բան ավելի, քան սպասում են քեզնից։','NH'],['Ամեն օր 45 րոպե քո գործի վրա՝ նախքան ցանկացած ժամանց։','RD'],['Ամեն օր 1 հարց տուր կամ 1 միտք կիսիր մարդու հետ, ով քեզնից առաջ է քո ոլորտում։','NH']],
+[['Ամեն երեկո 20–30 րոպե զրույց մտերիմների հետ. հեռախոսը մյուս սենյակում, լսիր առանց խորհուրդ տալու։','GT'],['Ամեն օր ասա մտերիմներիդ 1 կոնկրետ գնահատանքի խոսք և առաջարկիր 1 համատեղ բան։','GT'],['Ամեն օր գրիր կամ զանգիր 1 մարդու՝ առանց խնդրանքի, պարզապես հետաքրքրվելու համար։','CV'],['Ամեն զրույցում նկատիր դիմացինի ձեռքերը, ոտքերի ուղղությունը և հայացքը, հետո ստուգիր եզրակացությունդ։','YT']],
+[['Ամեն երեկո գնահատիր օրը 1–10 և գրիր 1 նախադասություն՝ ինչը բարձրացրեց գնահատականը։','MU'],['Ամեն օր 1 ծախս փոքրացրու կամ հանիր, և խնայածը նույն օրը փոխանցիր պահուստին։','FS'],['Ամեն օր 20 րոպե գնա մի ճանապարհով կամ վայր, որտեղ դեռ չես եղել։','BR'],['Ամեն առավոտ ձեռքով գրիր երկրորդ կիսամյակի 3 նպատակը։','KH']],
+[['Ամեն օր 1 քայլ ճամփորդության համար՝ երթուղի, գին, ամսաթիվ կամ ամրագրում։','BR'],['Ընթրիքից հետո ոչ մի էկրան. փոխարենը՝ զրույց, քայլք կամ թղթե գիրք։','AH'],['Ամեն օր 25 րոպե միայն 1 անավարտ գործի վրա, մինչև այն փակվի։','BR'],['Ամեն օր 30 րոպե դրսում՝ քայլք առանց հեռախոսի։','SV']],
+[['Ամեն լրացուցիչ եկամտի կեսը նույն օրը փոխանցիր խնայողությանը։','FS'],['Ամեն օր 30 րոպե ընտրած ակտիվիդ վրա՝ սովորել, հաշվել կամ կառուցել։','RD'],['Ամեն երեկո գրիր պահուստի գումարը և քանի օրվա ծախս է այն ծածկում։','PM'],['Ոչ մի գնում պարտքով. ուզածդ գրիր ցուցակում և սպասիր 30 օր։','FS']],
+[['Ամեն օր կիրառիր հմտությունդ 1 իրական խնդրի վրա, թեկուզ փոքր։','AH'],['Ամեն օր ավարտիր 1 գործ մինչև վերջ և ցույց տուր արդյունքը, ոչ թե ջանքը։','BR'],['Խոստացիր քիչ. ամեն խոստում գրիր ժամկետով և կատարիր ժամանակին կամ նախապես զգուշացրու։','CV'],['Ամեն օր գրիր 1 փաստ՝ ինչ օգուտ բերեցիր աշխատանքում, թվով։','NH']],
+[['Երբեք բաց մի թող 2 անգամ անընդմեջ. բաց թողած օրվա հաջորդ օրը արա գոնե 2 րոպե։','AH'],['Ամեն օր արա 1 փոքր բան, որից խուսափում ես վախի պատճառով։','NH'],['Ամեն առավոտ օրվա ամենադժվար գործը արա առաջինը։','SV'],['Ամեն երեկո հարցրու՝ ինչը չաշխատեց այսօր, և փոխիր 1 բան վաղվա պլանում. նպատակը մնում է նույնը։','NH']],
+[['Ամեն օր շնորհակալություն հայտնիր 1 մարդու՝ կոնկրետ ինչի համար։','GT'],['Ամեն երեկո 5 րոպե ներիր 1 մարդու կամ ինքդ քեզ 1 բանի համար և բաց թող։','T'],['Ամեն օր 1 փոքր անակնկալ կամ ուշադրության նշան մտերիմներիցդ մեկին։','GT'],['Ամեն օր 1 բարի գործ, որի մասին ոչ ոքի չես պատմում։','CV']],
+[['Ամեն երեկո լրացրու «Տարվա ամփոփման» 1 ոլորտ կամ 1 հարց։','CV'],['Ամեն օր ստուգիր տոնական ծախսերը բյուջեի հետ. ոչ մի գնում ցուցակից դուրս։','BV'],['Ամեն առավոտ ձեռքով գրիր հաջորդ տարվա գլխավոր նպատակը՝ թվով և ամսաթվով։','NH'],['Ամեն երեկո գրիր տարվա 1 հաղթանակ և պատմիր այն մտերիմներիդ։','KH']]];
+const prAt=k=>{const[m,w]=k.split('-').map(Number);return{k,x:PRAC[m][w][0],b:PRAC[m][w][1]}};
+const prOf=d=>prAt(d.getMonth()+'-'+Math.min(3,wom(d)));
+function prDays(d){const w=Math.min(3,wom(d)),s=new Date(d.getFullYear(),d.getMonth(),w*7+1),e=w<3?addD(s,6):new Date(d.getFullYear(),d.getMonth()+1,0),o=[];for(let x=s;x<=e;x=addD(x,1))o.push(x);return o}
+const prOn=(d,k)=>!!((S.days[iso(d)]||{}).done||{})['pr:'+k];
+const prCnt=d=>{const k=prOf(d).k,a=prDays(d);return[a.filter(x=>prOn(x,k)).length,a.length]};
+function pracCards(view,isToday){const P=prOf(view),days=prDays(view),n=days.findIndex(x=>iso(x)===iso(view))+1,on=prOn(view,P.k),pk=S.goals.pk||{},pn=S.goals.pn||{};
+  let h=`<div class="card col"><span class="tag">Շաբաթվա պրակտիկա · օր ${n} / ${days.length} · ${esc(BK[P.b].t)}</span><p class="prx">${P.x}</p><div class="pdots">${days.map(x=>`<i class="${prOn(x,P.k)?'on':''}${iso(x)===iso(view)?' td':''}">${x.getDate()}</i>`).join('')}</div><button class="btn${on?' ghost':''}" data-act="pr" data-k="${P.k}" aria-pressed="${on}">${on?'Արված է ✓':'Այսօր արեցի'}</button><div class="note">Նույն 1 գործողությունը ամբողջ շաբաթ։ Շաբաթվա վերջում կորոշես՝ թողնել որպես մշտական, թե փոխել։${pk[P.k]?' Այս պրակտիկան արդեն մշտական է։':''}</div></div>`;
+  if(isToday){const pd=addD(days[0],-1),Q=prOf(pd),c=prCnt(pd);if(!pk[Q.k]&&pn[Q.k]!==iso(pd).slice(0,7)&&c[0]>0)h+=`<div class="card col"><span class="tag">Անցած շաբաթվա պրակտիկան · արված է ${c[0]} / ${c[1]} օր</span><p>${Q.x}</p><div class="grid2"><button class="btn" data-act="prkeep" data-k="${Q.k}">Թողնել որպես մշտական</button><button class="btn ghost" data-act="prdrop" data-k="${Q.k}" data-m="${iso(pd).slice(0,7)}">Չթողնել</button></div></div>`}
+  const kept=Object.keys(pk).filter(k=>pk[k]&&k!==P.k);
+  if(kept.length)h+=`<div class="card"><h3>Իմ մշտական պրակտիկաները</h3>${kept.map(k=>{const q=prAt(k),o=prOn(view,k);return `<div class="ck"><button class="chk" data-act="pr" data-k="${k}" aria-pressed="${o}" aria-label="Կատարված է">✓</button><span style="flex:1">${q.x}</span><button class="lnk" data-act="prdel" data-k="${k}">Հանել</button></div>`}).join('')}</div>`;
+  return h}
+const wkRule=d=>RULES[(+weekId(d).slice(-2)-1+RULES.length)%RULES.length];
+const BK=Object.fromEntries(BOOKS.map(b=>[b.k,b]));
+const DEEP=window.DEEP||{},LESSONS=[];{const base=[],dl=[];for(let i=0;i<8;i++)BOOKS.forEach(b=>{if(b.i[i]&&!b.nl)base.push({b:b.k,x:b.i[i]})});
+Object.keys(DEEP).forEach(k=>BK[k]&&!BK[k].nl&&!BK[k].nd&&DEEP[k].forEach(v=>v.p.forEach(q=>q.c.forEach(c=>dl.push({b:k,x:c})))));
+for(let i=0;i<Math.max(base.length,dl.length);i++){if(base[i])LESSONS.push(base[i]);if(dl[i])LESSONS.push(dl[i])}}
+const CALMB=new Set(['T','SV','MU','KH','GT','CV','DC','ET']),LC=LESSONS.filter(l=>CALMB.has(l.b)),LP=LESSONS.filter(l=>!CALMB.has(l.b));
+
+/* ---------- Content: day blocks ---------- */
+const BL={
+calm:['Հանգիստ. շունչ և մարմին','ET','2 րոպե դանդաղ շունչ, հետո հերթով թուլացրու ոտքերդ, ձեռքերդ, ուսերդ և դեմքդ։ Վերջում հիշիր 3 բան, որոնց համար շնորհակալ ես։'],
+ritual:['Առավոտյան ծես','MU','Զարթնիր առաջին զանգից, խմիր 1 բաժակ ջուր և արա 6 քայլը հերթով։'],
+famm:['Առավոտ միասին. նախաճաշ','GT','Նախաճաշիր մտերիմներիդ հետ, առանց հեռախոսի։ Բաժանվելուց առաջ իմացիր 1 բան նրանց օրվա մասին և ասա 1 ջերմ խոսք։'],
+fame:['Երեկո միասին','GT','20 րոպե զրույց օրվա մասին, առանց էկրանի։ Լսիր, կողմ եղիր և խորհուրդ մի՛ տուր, քանի դեռ չեն խնդրել։ Հետո թեյ կամ կարճ քայլք։'],
+out:['Միասին դուրս գալ','PM','Կաֆե, քայլք, նոր վայր։ Սա օրվա գլխավոր ժամանակն է, ոչ թե մնացորդը։'],
+lunch:['Ճաշ','SV','Կեր հանգիստ և լիարժեք։'],
+deep:['Օրվա գլխավոր գործը','BR','1 գործ, որը մոտեցնում է քո նպատակին։ Սկսիր 2 րոպեից և մի՛ սպասիր կատարյալ պահի։'],
+go:['Ճանապարհ. գիրք լսել','RD','Լսիր ընթացիկ գիրքը և մտապահիր 1 միտք, որը այսօր կկիրառես։'],
+work:['Աշխատանք','P48','Խոսիր քիչ, արա ճիշտ, պահիր հեղինակությունդ։ Նյարդայնացնողը ճոճանակ է. մի՛ սնիր։ Ճաշից հետո քայլիր 10 րոպե։'],
+back:['Ճանապարհ տուն','T','Բաց թող աշխատանքային օրը։ 5 րոպե պատկերացրու քո նպատակը որպես արդեն եղած։'],
+train:['Մարզում','SV','Տաքացում, ուժային վարժություններ, ձգումներ։ Շարժումը կամքի ուժի ամենաարագ լիցքավորումն է։'],
+walk:['Քայլք','SV','Արագ քայլք դրսում, առանց հեռախոսի։ Կարելի է միասին։'],
+dinner:['Ընթրիք միասին','AH','Կերեք միասին, առանց էկրանի։ Վաղվա հագուստն ու պայուսակը պատրաստիր հիմա։'],
+proj:['Քո գործը և փողը','FS','Աշխատիր քո եկամտի աղբյուրի վրա։ Գրանցիր այսօրվա ծախսերը։ Եկամտի 10%-ը նախ քեզ։'],
+free:['Ազատ ժամանակ','PM','Մտերիմներ, հոբբի, հանգիստ։ Ժամանակիդ տերը լինելը հարստության գլխավոր պտուղն է։'],
+learn:['Սովորել','RD','Գիրք կամ նոր հմտություն, որը մեծացնում է քո արժեքը։'],
+weekrev:['Շաբաթվա ամփոփում','AH','Բացիր «Պլան» բաժինը, նշիր շաբաթվա կետերը և գրիր հաջորդ շաբաթվա 3 նպատակը։'],
+forgive:['Ներման քայլը','T','Բացիր «Ներում» բաժինը և արա այսօրվա քայլը։'],
+review:['Օրվա ամփոփում','AH','Լրացրու ներքևի 3 հարցը։'],
+off:['Առանց էկրանի','SV','Քնելուց առաջ բարձրաձայն կարդա գլխավոր նպատակդ։ Հեռախոսը լիցքի դիր մահճակալից հեռու։']};
+const RIT=[['Լռություն','նստիր ուղիղ, շնչիր դանդաղ, հետևիր շնչիդ'],['Հաստատումներ','բարձրաձայն կարդա գլխավոր նպատակդ և քո կարճ հաստատումը'],['Պատկերացում','տես օրվա գլխավոր գործը արված, նպատակը՝ հասած'],['Շարժում','հրումներ, կքանիստներ, պլանկա, ձգումներ'],['Ընթերցում','10 էջ կամ 1 գլուխ աուդիո'],['Գրառում','3 շնորհակալություն և օրվա 1 գլխավոր գործը']];
+const RITM={60:[10,5,5,20,10,10],40:[5,5,5,10,10,5],20:[3,2,2,7,3,3]};
+
+/* ---------- Content: 21-day forgiveness path ---------- */
+const FG=[
+['Տես բեռը','T','Մեղքի զգացումը թելեր է կապում քեզ. քանի դեռ դրանք չես տեսնում, նրանք քաշում են։','Գրիր 3 բան, որոնց համար դեռ մեղադրում ես քեզ։ Միայն փաստը, առանց գնահատականի։'],
+['Սխալը դու չես','AH','Ինքնությունը կազմվում է կրկնվող քայլերից, ոչ թե մեկ սխալից։','Երեկվա 3 կետի կողքին գրիր՝ «Սա արարք էր, ոչ թե ես»։'],
+['Ինքնաներումը ուժ է','SV','Ինքնաքննադատությունը թուլացնում է կամքը։ Ներող վերաբերմունքն օգնում է պատասխանատվություն վերցնել և շարունակել։','Գրիր քեզ այնպես, ինչպես կգրեիր լավագույն ընկերոջդ նույն սխալի համար։'],
+['Բաց թող դատավորին','T','Ինքդ քեզ դատելը ավելորդ պոտենցիալ է, որը նոր անհաջողություն է կանչում։','Այսօր ամեն անգամ, երբ բռնես քեզ ինքնադատելիս, ասա «նկատեցի» և վերադարձիր գործին։ Երեկոյան գրիր քանի անգամ եղավ։'],
+['Բախտ և ռիսկ','PM','Ոչ ամեն արդյունք է քո որոշման հետևանք. միշտ կա բախտ և ռիսկ։','Քո 1 մեծ անհաջողության համար գրիր 2 սյունակ՝ ինչն էր քո ձեռքում, ինչը՝ ոչ։'],
+['Ընդունել չփոխվողը','MU','Անցյալը չի փոխվում։ Թույլ տուր քեզ զգալ, հետո շարժվիր։','Դիր 5 րոպե ժամաչափ և զգա ամեն ինչ։ Երբ զնգա, ասա «չեմ կարող փոխել» և արա հաջորդ գործը։'],
+['Նոր ձայն','AH','Ամեն փոքր քայլ ձայն է այն մարդու օգտին, որը դառնում ես։','Գրիր 3 նախադասություն՝ «Ես այն մարդն եմ, որը…», և այսօր արա 1 փոքր ապացույց։'],
+['Նրանց ժամանակը','PM','Մարդիկ որոշում են իրենց ապրած փորձից ելնելով. քո ծնողների աշխարհն ուրիշ էր։','Գրիր՝ ինչ ժամանակներում և ինչ դժվարություններով են ապրել ծնողներդ քո տարիքում։'],
+['Տվեցին այն, ինչ ունեին','RD','Ծնողները սովորեցնում են այն, ինչ իրենք գիտեն. չիմացածը չէին կարող տալ։','Գրիր 3 բան, որ չստացար, և ամեն մեկի կողքին՝ արդյո՞ք նրանք դա ունեին։'],
+['Ինչ ստացա','T','Շնորհակալությունը հանում է «դուք ինձ պարտք եք» պահանջի ծանրությունը։','Գրիր 5 բան, որ ստացել ես նրանցից՝ հատկություն, հմտություն, հիշողություն։'],
+['Չուղարկվող նամակ','T','Չասված վիրավորանքը մնում է որպես ճոճանակ, որին շարունակում ես էներգիա տալ։','Գրիր նամակ, որը չես ուղարկելու։ Ասա ամեն ինչ, ինչ ցավեցրել է։ Այն մնում է միայն քեզ։'],
+['Թույլ տալ լինել ուրիշ','T','Թույլ տուր քեզ լինել դու, իսկ ուրիշներին՝ լինել ուրիշ։','3 անգամ ավարտիր նախադասությունը՝ «Ես թույլ եմ տալիս, որ նրանք լինեն…»։'],
+['Ներման խոսքը','SV','Ներելը արդարացնել չէ. դա նշանակում է այլևս չկրել բեռը։','Բարձրաձայն ասա՝ «Ես ներում եմ ձեզ և ազատում եմ ինձ»։ Գրիր՝ ինչ զգացիր։'],
+['Մեկ բարի քայլ','BR','Մտերիմները ամենակարևորն են. լավ քայլը մի՛ հետաձգիր։','Եթե հնարավոր է և քեզ համար հանգիստ է, զանգիր կամ արա 1 փոքր բարի բան։ Եթե ոչ, մտովի լավը մաղթիր։'],
+['«Սև շերտի» օրենքը','T','Փոքր անհաջողությանը բացասական արձագանքը քաշում է հաջորդը։','Այսօրվա առաջին փոքր անախորժության ժամանակ ասա «սա իմ օգտին է» և գտիր գոնե 1 օգուտ։'],
+['Իջեցրու կարևորությունը','T','Ձախողման վախը կարևորություն է, որն ինքն է խանգարում։','Գրիր քո ամենամեծ վախը, հետո պահեստային պլան՝ «եթե չստացվի, ես…»։'],
+['Իմ ճոճանակները','T','Որոշ մարդիկ, թեմաներ և լուրեր քաշում են քեզ հին հույզի մեջ։','Կազմիր 3 ճոճանակի ցուցակ և ամեն մեկի համար գրիր՝ ինչպես կանցնես կողքով։'],
+['Խոչընդոտները նախապես','SV','Կանխատեսիր՝ երբ և ինչպես կսայթաքես, և նախապես որոշիր քայլդ։','Գրիր 3 նախադասություն՝ «Եթե…, ապա ես…»։'],
+['Երբեք 2 անգամ անընդմեջ','AH','1 բաց թողնելը դեպք է, 2-ը՝ նոր սովորության սկիզբ։','Որոշիր քո նվազագույն տարբերակը վատ օրերի համար՝ 2 րոպեանոց։ Գրիր այն։'],
+['Իմ նպատակը, իմ դուռը','T','Ուրիշի նպատակը ուժ է տանում, քոնը՝ տալիս։','Գրիր 1 նպատակ, որից հոգիդ թեթևանում է, և 1-ը, որ «պետք է», բայց քոնը չէ։'],
+['Նոր պատմություն','MU','Քո անցյալը չի որոշում քո ապագան։','10 նախադասությամբ գրիր քո պատմությունը նորից՝ «ես անցա և սովորեցի»։ Կարդա բարձրաձայն։']];
+const FGW=['Շաբաթ 1. ինքս ինձ','Շաբաթ 2. ծնողներս','Շաբաթ 3. ազատում և նոր ուղի'];
+
+/* ---------- Content: hard moments ---------- */
+const SIT=[
+['Ներսս անհանգիստ է, տագնապ եմ զգում',[['SV','6 դանդաղ շունչ. ներշնչիր 4 վայրկյան, արտաշնչիր 6։ Սեղմիր «Հանգստացիր հիմա»։'],['ET','Հարցրու՝ հենց այս պահին խնդիր կա՞։ Զգա ոտքերդ հատակին։'],['DC','Ո՞րն է ամենավատը։ Ընդունիր այն մտովի, հետո մտածիր՝ ինչ կարող ես լավացնել։'],['T','Իջեցրու կարևորությունը. ոչինչ այնքան կարևոր չէ, որքան թվում է տագնապի պահին։']]],
+['Ալարում եմ, հետաձգում եմ',[['AH','Սկսիր միայն 2 րոպե։ Սկսելն ամենադժվարն է։'],['BR','Մի՛ սպասիր պատրաստ լինելուն. վերցրու և արա։'],['SV','Հիշիր «ուզում եմ»-դ՝ ինչի համար է սա։']]],
+['Սխալվեցի, ամեն ինչ փչացրի',[['SV','Ասա՝ «սխալվեցի, մարդ եմ»։ Մի՛ ասա՝ «դե միևնույն է»։'],['AH','Երբեք 2 անգամ անընդմեջ. հաջորդ ճիշտ քայլն արա հիմա։'],['T','Իջեցրու կարևորությունը. կատարյալը պետք չէ, արվածն է պետք։']]],
+['Գայթակղություն՝ հեռախոս, քաղցր, ծախս',[['SV','Սպասիր 10 րոպե և շնչիր դանդաղ՝ 4–6 շունչ րոպեում։'],['AH','Հեռացրու աչքից. դժվարացրու վատ սովորությունը։'],['SV','Դիտիր ցանկությունը որպես ալիք. այն բարձրանում է ու անցնում։']]],
+['Անհանգստանում եմ փողի համար',[['BV','Ամեն եկամտից նախ 10%-ը քեզ, ապրիր մնացածով։'],['FS','Կուտակիր պահուստ՝ քայլ առ քայլ մինչև մի քանի ամսվա ծախս։'],['PM','Թող «սխալի տեղ». ամեն ինչ մի՛ դիր 1 քայլի վրա։']]],
+['Բարկացած եմ ինձ կամ ծնողներիս վրա',[['T','Նկատիր՝ ճոճանակը ճոճվում է։ Մի՛ սնիր այն։'],['PM','Նրանք գործել են իրենց ապրած փորձից։'],['SV','Բացիր «Ներում» բաժինը և արա այսօրվա քայլը։']]],
+['Վախենում եմ նորը սկսել',[['BR','Փորձիր փոքր չափով և սովորիր ընթացքում։'],['T','Գրիր պահեստային պլան. վախը կթուլանա։'],['P48','Մտածիր մինչև վերջ՝ ինչով է սա ավարտվելու։']]],
+['Հոգնած եմ, ուժ չկա',[['SV','Նախ մարմինը՝ քուն, ջուր, սնունդ, 10 րոպե քայլք։'],['MU','Վաղը սկսիր ծեսի 6 րոպեանոց տարբերակով։'],['T','Մի՛ ճնշիր քեզ. հանգստացիր առանց մեղքի։']]],
+['Ինչ-որ մեկը նյարդայնացնում կամ ճնշում է',[['T','Դա ճոճանակ է. պատասխանիր անսպասելի հանգիստ։'],['P48','Խոսիր քիչ և հաղթիր գործով, ոչ վեճով։'],['P48','Պահիր հեղինակությունդ. մի՛ արձագանքիր հույզով։']]],
+['Անհաջողությունները շարքով են գալիս',[['T','Կանգ առ. առաջին անհաջողությանը բացասաբար մի՛ արձագանքիր։'],['PM','Առանձնացրու բախտը քո որոշումից։'],['AH','Վերադարձիր նվազագույնին. այսօր 1 փոքր հաղթանակ։']]],
+['Վիճեցինք տանը',[['GT','Սկսիր մեղմ՝ «ես զգում եմ…, երբ…», ոչ թե «դու միշտ…»։'],['GT','Եթե հույզերը շատ ուժեղ են, 20 րոպե ընդմիջում, հետո շարունակիր։'],['CV','Նախ կրկնիր նրա ասածը քո բառերով, հետո ասա քոնը։']]],
+['Ժամանակ չեմ հասցնում մտերիմներիս համար',[['BR','Նախ մարդիկ, հետո գործը. երեկոյան 45 րոպեն մի՛ զիջիր։'],['PM','Ժամանակն է հարստությունը. ծախսիր այն նրանց վրա, ում սիրում ես։'],['T','Տուր ուշադրություն, ոչ թե խորհուրդ. լսիր առանց ուղղելու։']]],
+['Կարևոր հանդիպում կամ բանակցություն ունեմ',[['YT','Նստիր անկյունային դիրքով, ձեռքերդ պահիր բաց և տեսանելի։'],['YT','Հետևիր ժեստերի խմբին. խաչած ձեռքեր տեսնելիս կանգ առ և հարց տուր։'],['P48','Խոսիր անհրաժեշտից քիչ և պատրաստվիր մինչև վերջ։']]],
+['Կասկածում եմ ինքս ինձ',[['KH','Գրիր քո 10 հաջողությունը և կարդա բարձրաձայն։'],['KH','2 րոպե կրկնիր քո հաստատումը, նույնիսկ եթե դեռ չես հավատում։'],['AH','Արա 1 փոքր քայլ. դա ձայն է քո նոր ինքնության օգտին։']]],
+['Ուզում եմ ամեն ինչ միանգամից',[['AH','Ամեն օր 1%. արագը չի մնում, կայունն է մնում։'],['PM','Ժամանակն է աշխատում քո օգտին. մի՛ ընդհատիր։'],['P48','Կենտրոնացրու ուժերդ 1 կետի վրա։']]]];
+
+const WEEKC=[['SV','3 մարզում'],['BV','Եկամտի 10%-ը մի կողմ դրված է'],['FS','Շաբաթվա եկամուտն ու ծախսերը գրանցված են'],['RD','2 ժամ քո գործի կամ նոր հմտության վրա'],['BR','1 նոր բան՝ փորձել, գնալ, ծանոթանալ'],['BR','2 անգամ միասին դուրս գալ՝ կաֆե, քայլք, նոր վայր'],['AH','Կիրակի՝ շաբաթվա ամփոփում'],['T','Ամեն օր 30 րոպե զրույց մտերիմների հետ, առանց հեռախոսի'],['CV','1 ընտանեկան ժամ՝ շաբաթվա պլան, զրույց, խաղ'],['GT','2 ժամ միասին, առանց գործերի']];
+const MONC=[['FS','Ամսվա բյուջեն կազմված է'],['BV','Խնայողությունը փոխանցված է առանձին տեղ'],['RD','1 գիրք լսված կամ կրկնված է'],['BR','1 մինի-ճամփորդություն կամ նոր վայր'],['AH','Ամսվա ամփոփում. ինչ թողնել, ինչ ավելացնել'],['PM','1 առանձնահատուկ օր միասին']];
+const AREAS=[['joy','Երջանկություն'],['body','Առողջություն և մարզում'],['mind','Իմաստություն'],['money','Ֆինանսներ'],['trip','Ճանապարհորդություն'],['love','Մտերիմներ և հարաբերություններ']];
+const QTR=[['Հունվար–մարտ. հիմք','Առավոտյան ծես, քուն, ամենօրյա ժամանակ մտերիմների հետ, 3 մարզում շաբաթական, 21 օրվա ներման ուղի, ծախսերի հաշվառում, 10% խնայողություն։'],['Ապրիլ–հունիս. աճ','Եկամտի 2-րդ աղբյուրի ամրացում, պահուստի կուտակում, մարզումների բեռի ավելացում։'],['Հուլիս–սեպտեմբեր. ընդլայնում','Եկամտի աճի կեսը խնայողությանը, 1 մեծ ճամփորդություն, նոր հմտություն։'],['Հոկտեմբեր–դեկտեմբեր. ամրացում','Տարվա ամփոփում, ակտիվների սյունակի ստուգում, հաջորդ տարվա նպատակներ։']];
+
+/* ---------- Dates ---------- */
+const WD=['Կիրակի','Երկուշաբթի','Երեքշաբթի','Չորեքշաբթի','Հինգշաբթի','Ուրբաթ','Շաբաթ'],WDS=['Կիր','Երկ','Երք','Չրք','Հնգ','Ուր','Շբթ'];
+const MG=['հունվարի','փետրվարի','մարտի','ապրիլի','մայիսի','հունիսի','հուլիսի','օգոստոսի','սեպտեմբերի','հոկտեմբերի','նոյեմբերի','դեկտեմբերի'];
+const MNM=['Հունվար','Փետրվար','Մարտ','Ապրիլ','Մայիս','Հունիս','Հուլիս','Օգոստոս','Սեպտեմբեր','Հոկտեմբեր','Նոյեմբեր','Դեկտեմբեր'];
+const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const mins=s=>{const[a,b]=String(s||'0:0').split(':');return(+a)*60+(+b||0)},hm=m=>{m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
+const doy=d=>Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(d.getFullYear(),0,0))/864e5);
+function weekId(d){const x=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=x.getUTCDay()||7;x.setUTCDate(x.getUTCDate()+4-n);const y=x.getUTCFullYear();return y+'-W'+pad(Math.ceil(((x-Date.UTC(y,0,1))/864e5+1)/7))}
+const monday=d=>addD(d,-((d.getDay()+6)%7));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Day plan (pure) ---------- */
+function plan(set,date){
+  const wd=date.getDay(),isWork=set.workDays.includes(wd),isTrain=set.trainDays.includes(wd);
+  const W=mins(set.wake);let SL=mins(set.sleep);if(SL<=W)SL+=1440;
+  const out=[];let t=W;const add=(dur,id,extra)=>{if(dur<=0)return;out.push(Object.assign({id,from:t,to:t+dur},extra));t+=dur};
+  if(isWork){
+    const ws=mins(set.ws),we=Math.max(mins(set.we),ws+60),c=Math.max(0,+set.commute||0),leave=ws-c,room=leave-W;
+    const r=room>=150?60:room>=100?40:20;add(r,'ritual',{r});add(room>=100?40:25,'famm');
+    if(leave-t>=30)add(leave-t,'deep');if(leave>t)t=leave;
+    add(c,'go');add(Math.max(30,we-t),'work');add(c,'back');
+  }else{
+    add(60,'ritual',{r:60});add(45,'famm');add(120,'deep');add(60,'learn');add(60,'lunch');add(180,'out');
+  }
+  add(isTrain?50:30,isTrain?'train':'walk');
+  if(!isWork){const tgt=19*60-(wd===0?30:0);if(tgt-t>=20)add(tgt-t,'free');if(wd===0)add(30,'weekrev')}
+  add(40,'dinner');add(45,'fame');
+  const end=SL-60;if(end-t>=25)add(Math.min(60,end-t),'proj');if(end-t>=10)add(end-t,'free');
+  add(15,'calm');add(15,'forgive');add(10,'review');add(Math.max(20,SL-t),'off');
+  return{blocks:out,sleep:SL,work:isWork};
+}
+
+/* ---------- State and storage ---------- */
+let PRE={};const DEF={name:'',fam:'',wake:'07:00',sleep:'23:00',workDays:[1,2,3,4,5],ws:'11:30',we:'18:30',commute:60,trainDays:[1,3,5]};
+let S={set:null,goals:{y:{},m:{},mc:{}},fg:{done:{},notes:{}},days:{},weeks:{}};
+let desk=null,deskState='',ry=0,curR=0,tab='today',sub='week',view=new Date(),db=null,ready=false,sample=null,chat=[];
+const LSK='life-mentor-v1',dirty=new Set(),busy={},again={},tries={};
+const clone=o=>JSON.parse(JSON.stringify(o));
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LSK)||'null');if(j&&typeof j==='object')S=Object.assign(S,j)}catch(e){}fix()}
+function fix(){S.goals=Object.assign({y:{},m:{},mc:{},rv:{},aim:''},S.goals);S.fg=Object.assign({done:{},notes:{}},S.fg);S.days=S.days||{};S.weeks=S.weeks||{}}
+function saveLocal(){try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}}
+function docOf(key){const[c,id]=key.split('/');return c==='m'?S[id]:c==='d'?S.days[id]:S.weeks[id]}
+function touch(key){saveLocal();dirty.add(key);csSave();if(cs){clearTimeout(cst);cst=setTimeout(cpull,1200);setSync('պահվում է…')}else if(ready)push(key)}
+async function push(key){
+  if(busy[key]){again[key]=1;return}busy[key]=1;
+  try{const v=docOf(key);if(v){if(cs){const snap=clone(v);await cpush(key,snap);BASE[key]=snap;if(JSON.stringify(docOf(key))===JSON.stringify(snap))dirty.delete(key);else again[key]=1}else{await db.doc(key).set(clone(v));dirty.delete(key)}csSave()}tries[key]=0;setSync(dirty.size?'պահվում է…':cs?'սինխրոն է':'պահված է')}catch(e){if(cs&&e&&e.conflict&&(tries[key]=(tries[key]||0)+1)<6){clearTimeout(cst);cst=setTimeout(cpull,300+Math.random()*500)}else setSync(cs?'սպասում է ինտերնետի':'պահվում է սարքում')}
+  busy[key]=0;if(again[key]){again[key]=0;push(key)}
+}
+/* ---------- Cloud sync: Firestore REST, encrypted on the device before upload ---------- */
+const CLOUD={pid:'kyanqi-mentor',key:'AIzaSyA0KM4UiODn-h0VdxlDo5yrwugoBs66rrc'};
+const CK='life-mentor-sync',A32='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',HOSTED=!(window.claude&&window.claude.use);
+let cs=null,ckey=null,pulling=false,csErr='',csShow=false,instEv=null,cst=0,BASE={};
+const BK2='life-mentor-base',isObj=x=>x&&typeof x==='object'&&!Array.isArray(x),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+/* Three-way merge: a field changed only on one side wins; changed on both, this device wins. */
+function m3(b,l,r){if(!isObj(l)||!isObj(r))return l;const o={};new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{const bv=isObj(b)?b[k]:undefined,lv=l[k],rv=r[k];
+    if(same(lv,bv)){if(k in r)o[k]=rv}else if(same(rv,bv)){if(k in l)o[k]=lv}else if(isObj(lv)&&isObj(rv))o[k]=m3(bv,lv,rv);else o[k]=k in l?lv:rv});return o}
+const cloudOk=()=>HOSTED&&CLOUD.pid.indexOf('__')<0&&!!(window.crypto&&crypto.subtle);
+const enc8=new TextEncoder(),dec8=new TextDecoder();
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const b64=u=>{let t='';for(let i=0;i<u.length;i++)t+=String.fromCharCode(u[i]);return btoa(t)};
+const ub64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const sha=t=>crypto.subtle.digest('SHA-256',enc8.encode(t));
+const codeSum=async body=>{const h=new Uint8Array(await sha('kyanqi-sum|'+body));return A32[h[0]%32]+A32[h[1]%32]};
+const codeNorm=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const codeFmt=c=>c.replace(/(.{4})(?=.)/g,'$1-');
+async function codeNew(){const r=crypto.getRandomValues(new Uint8Array(22));let b='';r.forEach(x=>b+=A32[x%32]);return b+await codeSum(b)}
+async function codeValid(c){return c.length===24&&[...c].every(x=>A32.includes(x))&&await codeSum(c.slice(0,22))===c.slice(22)}
+async function csKey(code){ckey=await crypto.subtle.importKey('raw',await sha('kyanqi-key|'+code),'AES-GCM',false,['encrypt','decrypt']);return hex(await sha('kyanqi-vault|'+code)).slice(0,40)}
+async function seal(o){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},ckey,enc8.encode(JSON.stringify(o)))),out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);return b64(out)}
+async function unseal(t){const u=ub64(t);return JSON.parse(dec8.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},ckey,u.slice(12))))}
+const fsRoot=()=>'projects/'+CLOUD.pid+'/databases/(default)/documents',fsUrl=x=>'https://firestore.googleapis.com/v1/'+fsRoot()+x+(x.indexOf('?')<0?'?':'&')+'key='+CLOUD.key;
+const fsPost=async(x,body)=>{const r=await fetch(fsUrl(x),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('http '+r.status);return r.json()};
+function csSave(){if(!cs)return;cs.dirty=[...dirty];try{localStorage.setItem(CK,JSON.stringify(cs));const lim=iso(addD(new Date(),-21)),keep={};Object.keys(BASE).forEach(k=>{if(k[0]!=='d'||k.slice(2)>=lim)keep[k]=BASE[k]});localStorage.setItem(BK2,JSON.stringify(keep))}catch(e){}}
+/* A write goes through only if nobody changed the document since this device last saw it; otherwise pull, merge, retry. */
+async function cpush(key,v){const g=cs.got&&cs.got[key],r=await fetch(fsUrl(':commit'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:[{update:{name:fsRoot()+'/v/'+cs.vault+'/d/'+key.replace('/','_'),fields:{c:{stringValue:await seal(v)}}},updateTransforms:[{fieldPath:'u',setToServerValue:'REQUEST_TIME'}],currentDocument:g?{updateTime:g}:{exists:false}}]})});
+  if(r.status===400||r.status===409){const e=new Error('http '+r.status);e.conflict=1;throw e}
+  if(!r.ok)throw new Error('http '+r.status);
+  const j=await r.json(),t=(j.writeResults&&j.writeResults[0]&&j.writeResults[0].updateTime)||j.commitTime;if(t)(cs.got=cs.got||{})[key]=t}
+function applyRemote(key,r){const i=key.indexOf('/'),c=key.slice(0,i),id=key.slice(i+1),store=c==='m'?S:c==='d'?S.days:S.weeks,l=store[id];
+  store[id]=dirty.has(key)&&l?m3(BASE[key],l,r):r;BASE[key]=clone(r)}
+async function cpull(){
+  if(!cs||pulling)return 0;pulling=true;let n=0;
+  try{const q={from:[{collectionId:'d'}],orderBy:[{field:{fieldPath:'u'}}]},first=!cs.last;
+    if(cs.last)q.where={fieldFilter:{field:{fieldPath:'u'},op:'GREATER_THAN_OR_EQUAL',value:{timestampValue:new Date(Date.parse(cs.last)-120000).toISOString()}}};
+    const rows=(await fsPost('/v/'+cs.vault+':runQuery',{structuredQuery:q})).filter(x=>x.document),seen={};let ch=false;
+    for(const x of rows){const f=x.document.fields||{},key=x.document.name.split('/').pop().replace('_','/');
+      if(f.u&&f.u.timestampValue)cs.last=f.u.timestampValue;
+      if(cs.got&&cs.got[key]===x.document.updateTime){seen[key]=1;continue}
+      let data;try{data=await unseal(f.c.stringValue)}catch(e){continue}
+      seen[key]=1;n++;(cs.got=cs.got||{})[key]=x.document.updateTime;applyRemote(key,data);ch=true}
+    if(first){['set','goals','fg'].forEach(id=>{if(!seen['m/'+id]&&S[id]&&(id!=='set'||S.set))dirty.add('m/'+id)});
+      Object.keys(S.days).forEach(id=>{if(!seen['d/'+id])dirty.add('d/'+id)});Object.keys(S.weeks).forEach(id=>{if(!seen['w/'+id])dirty.add('w/'+id)})}
+    cs.at=Date.now();csErr='';ready=true;fix();saveLocal();csSave();setSync(dirty.size?'պահվում է…':'սինխրոն է');
+    if(ch){pushPlan();if(!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))render()}
+    [...dirty].forEach(push);
+  }catch(e){csErr=String(e&&e.message||e);ready=true;setSync('սպասում է ինտերնետի')}
+  pulling=false;return n}
+async function initCloud(){
+  try{cs=JSON.parse(localStorage.getItem(CK)||'null')}catch(e){cs=null}
+  if(!cloudOk()){cs=null;return}
+  if(cs&&cs.code){(cs.dirty||[]).forEach(k=>dirty.add(k));try{BASE=JSON.parse(localStorage.getItem(BK2)||'{}')||{}}catch(e){BASE={}}cs.vault=await csKey(cs.code);setSync('սինխրոնվում է…');await cpull()}else cs=null;
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)cpull()});window.addEventListener('online',()=>cpull());
+  setInterval(()=>{if(!document.hidden)cpull()},60000)}
+async function csStart(code,join){
+  csErr='';const c=codeNorm(code);
+  if(!await codeValid(c)){csErr='Կոդը սխալ է գրված։ Ստուգիր և նորից փորձիր։';render();return}
+  const vault=await csKey(c);
+  if(join){try{const rows=(await fsPost('/v/'+vault+':runQuery',{structuredQuery:{from:[{collectionId:'d'}],limit:1}})).filter(x=>x.document);
+      if(!rows.length){csErr='Այս կոդով տվյալներ չկան։ Ստուգիր կոդը։';ckey=null;render();return}}
+    catch(e){csErr='Ինտերնետ չկա կամ ամպը չի պատասխանում։';ckey=null;render();return}}
+  if(join){dirty.clear();Object.keys(S.days).forEach(id=>dirty.add('d/'+id));Object.keys(S.weeks).forEach(id=>dirty.add('w/'+id))}
+  BASE={};cs={code:c,vault,last:'',got:{},dirty:[]};csSave();setSync('սինխրոնվում է…');render();await cpull();render()}
+function csStop(){cs=null;ckey=null;csShow=false;BASE={};try{localStorage.removeItem(CK);localStorage.removeItem(BK2)}catch(e){}setSync('պահվում է սարքում');render()}
+function syncCard(){
+  if(!HOSTED)return '';
+  if(!cloudOk())return `<div class="card col"><div class="sect">${SIC.cloud}<h3>Սինխրոն</h3></div><div class="note">Այս սարքում սինխրոնը հասանելի չէ։ Տվյալները պահվում են միայն այստեղ։</div></div>`;
+  const err=csErr?`<div class="note" style="color:#B4461F">${esc(csErr)}</div>`:'';
+  if(cs)return `<div class="card col"><div class="sect">${SIC.cloud}<h3>Սինխրոն</h3></div>
+  <div class="note">Միացված է։ Տվյալները գաղտնագրվում են այս սարքում և պահվում ամպում։${cs.at?' Վերջին սինխրոնը՝ '+new Date(cs.at).toLocaleTimeString('hy-AM',{hour:'2-digit',minute:'2-digit'})+'։':''}</div>${err}
+  ${csShow?`<div class="code" id="sy-code">${codeFmt(cs.code)}</div><div class="note">Այս կոդը գրիր մյուս սարքում՝ «Ունեմ կոդ» դաշտում։ Ոչ մեկի ցույց մի տուր. ով ունի կոդը, տեսնում է տվյալներդ։</div><button class="btn ghost" data-act="sycopy">Պատճենել կոդը</button>`:`<button class="btn ghost" data-act="syshow">Ցույց տալ կոդը</button>`}
+  <button class="btn ghost" data-act="synow">Սինխրոնել հիմա</button><button class="lnk" data-act="syoff">Անջատել սինխրոնը այս սարքում</button></div>`;
+  return `<div class="card col"><div class="sect">${SIC.cloud}<h3>Սինխրոն</h3></div>
+  <div class="note">Նույն տվյալները հեռախոսում և համակարգչում։ Առաջին սարքում սեղմիր «Միացնել», երկրորդում գրիր ստացած կոդը։</div>${err}
+  <button class="btn" data-act="syon">Միացնել այս սարքում</button>
+  <label class="f" for="sy-in">Ունեմ կոդ<input type="text" id="sy-in" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Օրինակ՝ ABCD-EFGH-JKLM-NPQR-STUV-WX23"></label>
+  <button class="btn ghost" data-act="syjoin">Միանալ կոդով</button></div>`}
+function instCard(){return instEv?`<div class="card col"><h3>Առանձին հավելված</h3><div class="note">Տեղադրիր որպես առանձին պատուհան՝ իր պատկերակով։</div><button class="btn ghost" data-act="pwa">Տեղադրել</button></div>`:''}
+if(HOSTED){window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(tab==='setup'&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))render()});
+  if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+function setSync(x){const e=document.getElementById('sync');if(e)e.textContent=x}
+async function initDb(){
+  const timer=setTimeout(()=>{if(!ready)setSync('պահվում է սարքում')},10000);
+  try{
+    db=await (window.claude&&window.claude.use?window.claude.use('db'):null);
+    if(!db){clearTimeout(timer);return}
+    const[a,b,c,ds,ws,pr]=await Promise.all([db.doc('m/set').get(),db.doc('m/goals').get(),db.doc('m/fg').get(),db.collection('d').get(),db.collection('w').get(),db.doc('m/pre').get().catch(()=>null)]);
+    if(pr&&pr.exists)PRE=clone(pr.data());
+    const cached=[a,b,c,ds,ws].some(s=>s&&s.metadata&&s.metadata.fromCache);
+    [['set',a],['goals',b],['fg',c]].forEach(([id,s])=>{const k='m/'+id;
+      if(s.exists){if(!dirty.has(k))S[id]=clone(s.data())}
+      else if(!cached&&S[id]&&(id!=='set'||S.set))dirty.add(k)});
+    const mergeCol=(snap,store,pre)=>{const seen={};(snap.docs||[]).forEach(d=>{const r=clone(d.data()),id=r.id;if(!id)return;seen[id]=1;const k=pre+'/'+id,l=store[id];
+        if(dirty.has(k)&&l){store[id]=Object.assign({},r,l,{done:Object.assign({},r.done,l.done),j:Object.assign({},r.j,l.j),c:Object.assign({},r.c,l.c)})}else store[id]=r});
+      if(!cached)Object.keys(store).forEach(id=>{if(!seen[id])dirty.add(pre+'/'+id)})};
+    mergeCol(ds,S.days,'d');mergeCol(ws,S.weeks,'w');fix();
+    ready=true;clearTimeout(timer);saveLocal();setSync('պահված է');[...dirty].forEach(push);
+    if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))render();
+  }catch(e){clearTimeout(timer);setSync('պահվում է սարքում')}
+}
+
+/* ---------- Android app bridge: a reminder at the start of every block ---------- */
+const AND=window.Android||null;
+const HRT={work:['Կանգնիր, ձգվիր 2 րոպե, խմիր 1 բաժակ ջուր։','Ո՞րն է այս ժամի 1 գլխավոր գործը. արա միայն դա։','3 խորը շունչ. իջեցրու կարևորությունը, աշխատիր հանգիստ։','Ուղղիր մեջքը, թուլացրու ուսերը, 20 վայրկյան նայիր հեռուն։','Ստուգիր՝ անում ես կարևո՞րը, թե շտապը։','Քայլիր 2 րոպե և ջուր խմիր։'],
+  deep:['Շարունակիր նույն գործը. ոչ մի սոցցանց, ոչ մի շեղում։'],out:['Հեռախոսը մի կողմ դիր. եղիր մտերիմներիդ հետ ամբողջ ուշադրությամբ։','Հարց տուր և լսիր մինչև վերջ, առանց ընդհատելու։'],
+  free:['Ազատ ժամանակ է. հանգստացիր առանց մեղքի զգացման։','Ջուր խմիր, մի քիչ շարժվիր։'],_:['Շարունակիր. ջուր խմիր, ուղղիր մեջքը։']};
+function pushPlan(){if(!AND||!S.set)return;try{
+  if(S.set.notif===false){AND.setPlan('[]');return}
+  const out=[],base=new Date();
+  for(let i=0;i<7;i++){const d=addD(base,i),dow=d.getDay(),P=prOf(d),L=dayLesson(d),bal=S.set.bal||'eq';let hc=0;plan(cfg(),d).blocks.forEach(b=>{const put=(tm,t,x)=>out.push({d:tm>=1440?(dow+1)%7:dow,m:tm%1440,t:hm(tm)+' · '+t,x});
+    put(b.from,BL[b.id][0],b.id==='ritual'?'Շաբաթվա պրակտիկա՝ '+P.x+(L?' Օրվա միտքը՝ '+L.x+' ('+BK[L.b].t+')։':'')+' Օրվա շեշտը՝ '+DOW[dow]+'։':BL[b.id][2]+(b.id==='review'?' Նշիր՝ շաբաթվա պրակտիկան արեցի՞ր։':''));
+    if(b.id!=='off'&&S.set.hourly!==false)for(let k=1;b.from+60*k<=b.to-20;k++){const tm=b.from+60*k,tips=HRT[b.id]||HRT._,last=b.to-tm<=75&&b.id==='work',cm=!last&&(bal==='calm'||(bal==='work'?hc%3===2:hc%2===0));hc++;
+      if(cm)put(tm,'Հանգիստ դադար',CALMP[(hc+dow)%CALMP.length]);else put(tm,BL[b.id][0]+' · ժամ '+(k+1),(last?'Վերջին ժամն է. ավարտիր սկսածը և գրիր վաղվա 1 գլխավոր գործը։':tips[(k-1)%tips.length])+' Շաբաթվա պրակտիկա՝ '+P.x)}})}
+  AND.setPlan(JSON.stringify(out))}catch(e){}}
+const sic=d=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const SIC={me:sic('<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>'),sleep:sic('<path d="M20 14.500A8 8 0 0 1 9.500 4a7 7 0 1 0 10.500 10.500z"/>'),work:sic('<rect x="3.5" y="7.500" width="17" height="12" rx="2.500"/><path d="M9 7.500V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.500M3.500 13h17"/>'),train:sic('<path d="M6.500 8v8M4 10v4M17.500 8v8M20 10v4M6.500 12h11"/>'),bal:sic('<path d="M12 4v16M8 20h8M5 8h14M5 8l-2.500 6a3 3 0 0 0 5 0zM19 8l-2.500 6a3 3 0 0 0 5 0z"/>'),cloud:sic('<path d="M7 18a4.500 4.500 0 0 1-.500-8.970A6 6 0 0 1 18 10.500a3.800 3.800 0 0 1-.500 7.500z"/>'),bell:sic('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20a2 2 0 0 0 4 0"/>')};
+function andToggles(){if(!AND)return '';const on=!S.set||S.set.notif!==false;
+  return `<div class="card col"><div class="sect">${SIC.bell}<h3>Ծանուցումներ</h3></div><div><label class="ck" for="s-notif"><input type="checkbox" id="s-notif"${on?' checked':''}><span>Հիշեցնել ամեն բլոկի սկզբում</span></label><label class="ck" for="s-hourly"><input type="checkbox" id="s-hourly"${!S.set||S.set.hourly!==false?' checked':''}><span>Երկար բլոկների մեջ հիշեցնել նաև ամեն ժամ</span></label></div></div>`}
+function andTools(){if(!AND)return '';let st='';try{st=AND.status()}catch(e){}
+  return `<div class="card col"><h3>Ծանուցումների ստուգում</h3>
+  <div class="note">${st[0]==='1'?'Ծանուցումները թույլատրված են։':'Ծանուցումները թույլատրված չեն. սեղմիր ներքևի կոճակը։'} ${st[1]==='1'?'':'Ճշգրիտ ժամի թույլտվություն չկա, հիշեցումը կարող է ուշանալ։'}</div>
+  <button class="btn ghost" data-act="nperm">Թույլատրել ծանուցումները</button><button class="btn ghost" data-act="ntest">Փորձնական ծանուցում</button><button class="btn ghost" data-act="nset">Ինքնագործարկում և մարտկոց</button>
+  <div class="note">Xiaomi-ում միացրու «Автозапуск» և մարտկոցի «Нет ограничений», այլապես հիշեցումները կկտրվեն։</div></div>`}
+/* ---------- Helpers on state ---------- */
+const cfg=()=>Object.assign({},DEF,PRE,S.set||{});
+function dayRec(id){return S.days[id]||(S.days[id]={id,done:{},j:{},p:0})}
+function weekRec(id){return S.weeks[id]||(S.weeks[id]={id,c:{},g:['','','']})}
+function pctOf(date){const id=iso(date),r=S.days[id];if(!r)return 0;const b=plan(cfg(),date).blocks;return Math.round(100*b.filter(x=>r.done&&r.done[x.id+'@'+x.from]).length/b.length)}
+function streak(){let n=0,d=new Date();if((S.days[iso(d)]||{}).p<60)d=addD(d,-1);while((S.days[iso(d)]||{}).p>=60){n++;d=addD(d,-1)}return n}
+function fgNext(){for(let i=1;i<=FG.length;i++)if(!S.fg.done[i])return i;return 0}
+
+/* ---------- Views ---------- */
+const V={};
+V.today=()=>{
+  const now=new Date(),isToday=iso(view)===iso(now),id=iso(view),p=plan(cfg(),view),r=S.days[id]||{done:{},j:{}},nm=now.getHours()*60+now.getMinutes();
+  const L=dayLesson(view),fn=fgNext(),c0=cfg();
+  let h=`<div class="daynav"><button data-act="day" data-n="-1" aria-label="Նախորդ օր">‹</button><h2>${isToday?'Այսօր':WD[view.getDay()]}<span class="mute" style="font:400 14px var(--body)"> · ${view.getDate()} ${MG[view.getMonth()]}</span></h2><button data-act="day" data-n="1" aria-label="Հաջորդ օր">›</button></div>
+  <div class="card lesson"><span class="tag">Օրվա միտքը · ${L.c?'հոգու համար':'գործի համար'} · ${esc(BK[L.b].t)}</span><p>${esc(L.x)}</p><div class="note" style="margin-top:8px">Շաբաթվա կանոնը · ${wkRule(view)[0]}</div></div>${CALMBTN}${pracCards(view,isToday)}${S.goals.aim?`<div class="card"><span class="tag">Իմ գլխավոր նպատակը</span><p style="margin:6px 0 0;white-space:pre-wrap">${esc(S.goals.aim)}</p><div class="note" style="margin-top:6px">Կարդա բարձրաձայն առավոտյան և քնելուց առաջ։</div></div>`:''}${ladder(view)}<div class="rail">`;
+  p.blocks.forEach(b=>{const[t,bk,x]=BL[b.id],key=b.id+'@'+b.from,dn=!!(r.done&&r.done[key]),cur=isToday&&nm>=b.from&&nm<b.to;
+    let more='';
+    if(b.id==='ritual'){const m=RITM[b.r]||RITM[20];more='<ol class="steps">'+RIT.map((s,i)=>`<li><b>${m[i]} ր</b> ${s[0]}. ${s[1]}</li>`).join('')+'</ol>'}
+    if(/^(famm|fame|out)$/.test(b.id)&&c0.fam)more=`<p>Ում հետ՝ <b>${esc(c0.fam)}</b></p>`;
+    if(b.id==='calm')more='<p><button class="lnk" data-act="breath" style="color:var(--acc);font-size:13.5px;padding:0">Սկսել շնչառությունը</button></p>';
+    if(b.id==='forgive')more=`<p>${fn?'Օր '+fn+'. '+esc(FG[fn-1][0]):'Ուղին ավարտված է. կրկնիր քեզ ամենաշատ օգնած քայլը։'}</p>`;
+    h+=`<div class="blk${dn?' done':''}${cur?' now':''}"><div class="tm">${hm(b.from)}<small>${hm(b.to)}</small></div><div><h3>${t}</h3><p>${x}</p>${more}<span class="tag">${esc(BK[bk].t)}</span></div><button class="chk" data-act="chk" data-k="${key}" aria-pressed="${dn}" aria-label="Կատարված է">✓</button></div>`});
+  h+=`</div><div class="sleep">${hm(p.sleep)} · Քուն</div>
+  <div class="card col"><h3>Օրվա ամփոփում</h3>
+  <label class="f" for="j-g">Ինչի համար եմ այսօր շնորհակալ<textarea id="j-g" data-j="g" placeholder="Գրիր 3 բան։ Օրինակ՝ 1. Առողջ եմ։ 2. Լավ զրույց ունեցա։ 3. Գործս առաջ գնաց։">${esc(r.j&&r.j.g)}</textarea></label>
+  <label class="f" for="j-w">Ինչ ստացվեց այսօր<textarea id="j-w" data-j="w" placeholder="Գրիր 1–3 բան։ Օրինակ՝ մարզվեցի 50 րոպե, ավարտեցի գլխավոր գործը։">${esc(r.j&&r.j.w)}</textarea></label>
+  <label class="f" for="j-t">Վաղվա 1 գլխավոր գործը<input type="text" id="j-t" data-j="t" placeholder="Օրինակ՝ զանգել մինչև 12:00" value="${esc(r.j&&r.j.t)}"></label></div>`;
+  return h};
+
+V.plan=()=>{
+  const now=new Date(),seg=`<div class="seg">${[['week','Շաբաթ'],['month','Ամիս'],['year','Տարի']].map(([k,t])=>`<button data-act="sub" data-k="${k}" aria-pressed="${sub===k}">${t}</button>`).join('')}</div>`;
+  if(sub==='week'){const wid=weekId(now),w=S.weeks[wid]||{c:{},g:['','','']},m=monday(now);
+    let h=seg+`<h2>Շաբաթ</h2><div class="week">`;
+    for(let i=0;i<7;i++){const d=addD(m,i),p=(S.days[iso(d)]||{}).p||0;h+=`<div class="${iso(d)===iso(now)?'td ':''}${p>=60?'ok':''}">${WDS[d.getDay()]}<b>${p}%</b></div>`}
+    h+=`</div><div class="card col"><h3>Շաբաթվա շեշտը</h3><div>${wkFocus(now)}</div><div class="note">Շաբաթվա կանոնը՝ ${wkRule(now)[0]}</div></div><div class="card col"><h3>Շաբաթվա պրակտիկա</h3><div>${prOf(now).x}</div><div class="note">Արված է ${prCnt(now)[0]} / ${prCnt(now)[1]} օր։ Նշվում է «Այսօր» էջում։</div></div><div class="card"><h3>Օր առ օր</h3>${[1,2,3,4,5,6,0].map(d=>`<div class="ck"><b style="flex:none;width:42px">${WDS[d]}</b><span>${DOW[d]}</span></div>`).join('')}</div><div class="card"><h3>Այս շաբաթվա 3 նպատակը</h3><div class="col" style="margin-top:10px">${[0,1,2].map(i=>`<input type="text" id="wg${i}" data-wg="${i}" aria-label="Նպատակ ${i+1}" placeholder="${i+1}. Օրինակ՝ ${PHW[i]}" value="${esc((w.g||[])[i])}">`).join('')}</div></div>
+    <div class="card"><h3>Շաբաթվա պարտադիրը</h3>${WEEKC.map((c,i)=>`<label class="ck" for="wc${i}"><input type="checkbox" id="wc${i}" data-wc="${i}"${w.c&&w.c[i]?' checked':''}><span>${c[1]}<br><span class="tag">${esc(BK[c[0]].t)}</span></span></label>`).join('')}</div>`;
+    return h}
+  if(sub==='month'){const ym=iso(now).slice(0,7),g=S.goals.m[ym]||[],c=S.goals.mc[ym]||{};
+    const mp=(S.goals.mp||{})[ym]||{},M=MPLAN[now.getMonth()];
+    return seg+`<h2>${MNM[now.getMonth()]} ${now.getFullYear()}</h2><div class="card"><h3>Ամսվա թեման՝ ${M[0]}</h3><div class="note">Ամեն շաբաթ՝ 1 թիրախ, հերթով։</div>${M[1].map((x,i)=>`<label class="ck" for="mp${i}"><input type="checkbox" id="mp${i}" data-mp="${i}"${mp[i]?' checked':''}><span><b>Շաբաթ ${i+1}.</b> ${x}</span></label>`).join('')}</div><div class="card"><h3>Իմ ամսվա 3 նպատակը</h3><div class="col" style="margin-top:10px">${[0,1,2].map(i=>`<input type="text" id="mg${i}" data-mg="${i}" aria-label="Նպատակ ${i+1}" placeholder="${i+1}. Օրինակ՝ ${PHM[i]}" value="${esc(g[i])}">`).join('')}</div></div>
+    <div class="card"><h3>Ամսվա պարտադիրը</h3>${MONC.map((x,i)=>`<label class="ck" for="mc${i}"><input type="checkbox" id="mc${i}" data-mc="${i}"${c[i]?' checked':''}><span>${x[1]}<br><span class="tag">${esc(BK[x[0]].t)}</span></span></label>`).join('')}</div>`}
+  const y=now.getFullYear(),g=S.goals.y[y]||{},dd=doy(now),tot=doy(new Date(y,11,31)),q=Math.floor(now.getMonth()/3);
+  return seg+`<h2>${y} թվական</h2><div class="card col"><div class="mute">Օր ${dd} / ${tot}</div><div class="bar"><i style="width:${Math.round(100*dd/tot)}%"></i></div></div>
+  <div class="card col"><h3>Գլխավոր նպատակի հայտարարություն</h3><div class="note">Գրիր 1 տեքստով՝ ինչ եմ ուզում ճշգրիտ, մինչև երբ, ինչ եմ տալիս դրա դիմաց և ինչ պլանով եմ սկսում։ Այն կերևա «Այսօր» էջում։</div><textarea id="aim" data-aim="1" aria-label="Գլխավոր նպատակի հայտարարություն" style="min-height:236px" placeholder="Լրացրու այս կարգով.
+1. Ինչ եմ ուզում՝ ճշգրիտ թվով։
+2. Մինչև երբ՝ ամսաթիվ։
+3. Ինչ եմ տալիս դրա դիմաց։
+4. Ինչ պլանով եմ սկսում այսօր։
+Օրինակ՝ Մինչև 31.12.2027 իմ ամսական եկամուտը … ֏ է։ Դրա դիմաց տալիս եմ … ։ Պլանս՝ … ։ Սկսում եմ այսօր։">${esc(S.goals.aim)}</textarea></div>
+  <div class="card col"><h3>Ընտանիքի առաքելություն</h3><div class="note">Գրեք միասին՝ ով ենք մենք, ինչն է մեզ համար կարևոր, ինչպես ենք վերաբերվում միմյանց։</div><textarea id="fm" data-fm="1" aria-label="Ընտանիքի առաքելություն" style="min-height:206px" placeholder="Լրացրու այս կարգով.
+1. Ով ենք մենք։
+2. Ինչն է մեզ համար կարևոր։
+3. Ինչպես ենք վերաբերվում միմյանց։
+Օրինակ՝ Մենք լսում ենք իրար, չենք վիրավորում, ամեն օր ընթրում ենք միասին։">${esc(S.goals.fm)}</textarea></div>
+  <div class="card col"><h3>Տարվա նպատակները</h3>${AREAS.map(([k,t])=>`<label class="f" for="yg-${k}">${t}<textarea id="yg-${k}" data-yg="${k}" placeholder="${PHY[k]}">${esc(g[k])}</textarea></label>`).join('')}</div>
+  <h3>12 ամսվա պլան</h3>${MPLAN.map((m,i)=>`<details${i===now.getMonth()?' open':''}><summary><span class="n">${i+1}</span>${MNM[i]}. ${m[0]}</summary><div class="in"><ol>${m[1].map(x=>`<li>${x}</li>`).join('')}</ol></div></details>`).join('')}${review(now)}`};
+
+const PHW=['մարզվել 3 անգամ','խնայել եկամտի 10%-ը','միասին դուրս գալ'],PHM=['կարդալ 1 գիրք','ավարտել ներման 21 օրը','2 նոր վայր միասին'],
+PHY={joy:'Ինչ եմ ուզում ունենալ տարվա վերջում։ Օրինակ՝ շաբաթը 1 օր անում եմ այն, ինչ սիրում եմ։',body:'Թվով և հաճախությամբ։ Օրինակ՝ մարզվում եմ շաբաթը 3 անգամ, քաշս … կգ է։',mind:'Օրինակ՝ կարդացել եմ 12 գիրք, ներել եմ ինձ և ծնողներիս։',money:'Թվով։ Օրինակ՝ ամսական եկամուտս … ֏ է, խնայել եմ … ֏։',trip:'Վայր և ամիս։ Օրինակ՝ ամռանը եղել եմ … ում, աշնանը՝ … ում։',love:'Օրինակ՝ ամեն օր 20 րոպե զրույց, ամիսը 2 անգամ միասին դուրս գալ։'},
+PHR=['Գրիր 3–5 բան։ Օրինակ՝ 1. Նոր աշխատանք։ 2. Նոր հմտություն։ 3. …','Ինչը և պատճառը։ Օրինակ՝ չխնայեցի, որովհետև ծախսերը չէի գրանցում։','Սովորություն, միտք կամ վիրավորանք։ Օրինակ՝ ուշ քնելը, ինքս ինձ մեղադրելը։','Ինչն է աշխատել և շարունակում եմ։ Օրինակ՝ առավոտյան ծեսը, օրվա 1 գլխավոր գործը։'];
+const RVQ=['Ինչ ստացվեց այս տարի','Ինչ չստացվեց և ինչու','Ինչ եմ թողնում անցած տարում','Ինչ եմ տանում նոր տարի'];
+const dif=(a,b)=>(a>=1&&b>=1)?((b-a>0?'+':'')+(b-a)):'·';
+function review(now){const y=now.getFullYear(),R=ry||(now.getMonth()<6?y-1:y);curR=R;const rv=S.goals.rv||{},a=(rv[R]||{}).s||{},b=(rv[R-1]||{}).s||{},rq=(rv[R]||{}).q||{};
+  const inp=(k,t,yr,v)=>`<input type="number" min="1" max="10" inputmode="numeric" id="rs-${k}-${yr}" data-rs="${k}|${yr}" aria-label="${t} ${yr}" placeholder="${yr}" value="${esc(v)}">`;
+  return `<div class="card col"><h3>Տարվա ամփոփում</h3><div class="seg">${[y-1,y].map(k=>`<button data-act="ry" data-k="${k}" aria-pressed="${R===k}">${k}</button>`).join('')}</div>
+  <div class="note">Գնահատիր ամեն ոլորտը 1–10՝ ${R-1} և ${R} թվականների համար։ Աջում երևում է տարբերությունը։</div>
+  ${AREAS.map(([k,t])=>`<div class="rvrow"><span>${t}</span>${inp(k,t,R-1,b[k])}${inp(k,t,R,a[k])}<b class="df" id="df-${k}">${dif(b[k],a[k])}</b></div>`).join('')}
+  <div class="mute" id="df-all">${avgTxt(R)}</div>
+  ${RVQ.map((qq,i)=>`<label class="f" for="rq${i}">${qq}<textarea id="rq${i}" data-rq="${i}|${R}" placeholder="${PHR[i]}">${esc(rq[i])}</textarea></label>`).join('')}</div>`}
+function avgTxt(R){const rv=S.goals.rv||{},a=(rv[R]||{}).s||{},b=(rv[R-1]||{}).s||{};let n=0,sa=0,sb=0;AREAS.forEach(([k])=>{if(a[k]>=1&&b[k]>=1){n++;sa+=a[k];sb+=b[k]}});
+  if(!n)return 'Լրացրու երկու տարվա գնահատականները, և աճը կերևա այստեղ։';const d=(sa-sb)/n;return 'Միջինը՝ '+(sb/n).toFixed(1)+' → '+(sa/n).toFixed(1)+' ('+(d>0?'+':'')+d.toFixed(1)+')'}
+function updDiff(){const R=curR,rv=S.goals.rv||{},a=(rv[R]||{}).s||{},b=(rv[R-1]||{}).s||{};AREAS.forEach(([k])=>{const e=document.getElementById('df-'+k);if(e)e.textContent=dif(b[k],a[k])});const e=document.getElementById('df-all');if(e)e.textContent=avgTxt(R)}
+V.forgive=()=>{
+  const n=fgNext(),cnt=Object.keys(S.fg.done).length;
+  let h=`<h2>Ներում և ազատում</h2><div class="card col"><div>21 օրվա ուղի, օրական 10–15 րոպե։ Արված է <b>${cnt}</b> / ${FG.length}։</div><div class="bar"><i style="width:${Math.round(100*cnt/FG.length)}%"></i></div><div class="note">Գրառումները տեսնում ես միայն դու։</div></div>`;
+  FG.forEach((f,i)=>{const d=i+1;if(i%7===0)h+=`<h3>${FGW[i/7]}</h3>`;
+    h+=`<details class="${S.fg.done[d]?'ok':''}"${d===n?' open':''}><summary><span class="n">${d}</span>${f[0]}</summary><div class="in"><p>${f[2]} <span class="tag">${esc(BK[f[1]].t)}</span></p><p><b>Այսօրվա քայլը.</b> ${f[3]}</p>
+    <label class="f" for="fn${d}">Իմ գրառումը<textarea id="fn${d}" data-fn="${d}" placeholder="Գրիր ազատ, ինչպես զգում ես։ Օրինակ՝ ինչ արեցի, ինչ զգացի, ինչը թեթևացավ։">${esc(S.fg.notes[d])}</textarea></label>
+    <button class="btn${S.fg.done[d]?' ghost':''}" data-act="fg" data-n="${d}">${S.fg.done[d]?'Նշել որպես չարված':'Կատարված է'}</button></div></details>`});
+  return h+`<p class="note">Անհաջողությունը դատավճիռ չէ, այլ փորձ։ Եթե ծանրությունը երկար չի թեթևանում, հոգեբանի հետ խոսելը ուժեղ քայլ է։</p>`};
+
+V.mentor=()=>{
+  let h=CALMBTN+`<h2>Ի՞նչ անել, երբ…</h2>`+SIT.map(s=>`<details><summary>${s[0]}</summary><div class="in"><ol>${s[1].map(x=>`<li>${x[1]} <span class="tag">${esc(BK[x[0]].t)}</span></li>`).join('')}</ol></div></details>`).join('');
+  h+=`<div class="card col" id="askbox"${sample?'':' hidden'}><h3>Հարցրու մենթորին</h3><div class="note">Պատասխանում է Claude-ը՝ քո գրքերի հիման վրա։ Ամեն հարց օգտագործում է քո Claude-ի սահմանաչափից։</div>
+  <div id="chat" class="col">${chat.map(m=>`<div class="${m.role==='assistant'?'ans':''}">${m.role==='user'?'<b>Դու.</b> ':''}${esc(m.content)}</div>`).join('')}</div>
+  <label class="f" for="q">Քո հարցը<textarea id="q" placeholder="Օրինակ՝ այսօր ոչինչ չստացվեց, ի՞նչ անեմ"></textarea></label><button class="btn" data-act="ask" id="askbtn">Հարցնել</button></div>`;
+  return h};
+
+V.books=()=>`<h2>Միասնական եզրակացություն</h2><div class="card lesson"><span class="tag">${BOOKS.length} գիրք, 1 նախադասություն</span><p>${ONE}</p></div>
+<details open><summary>12 կանոն, որոնց բերում են բոլոր գրքերը</summary><div class="in">${RULES.map((r,i)=>`<div class="part"><b>${i+1}. ${r[0]}</b><p>${r[1]}</p><p class="note">Գրքեր՝ ${r[2].map(k=>esc(BK[k].t)).join(' · ')}</p><p class="do"><b>Հավելվածում.</b> ${r[3]}</p></div>`).join('')}</div></details>
+<details><summary>Որտեղ գրքերը հակասում են, և ինչ անել</summary><div class="in">${CONFL.map(c=>`<div class="part"><b>${c[0]}</b><p>${c[1]}</p></div>`).join('')}</div></details>
+<h2>Իմ ${BOOKS.length} գիրքը</h2><p class="note">Ամեն գրքի տակ՝ հիմնական գաղափարները, հետո մանրամասն բաժինները գործնական քայլերով։</p>`+BOOKS.map((b,i)=>`<details><summary><span class="n">${i+1}</span><span>${esc(b.t)}<br><span class="mute" style="font-weight:400;font-size:13px">${esc(b.a)}</span></span></summary><div class="in"><ul>${b.i.map(x=>`<li>${x}</li>`).join('')}</ul>${DEEP[b.k]?deep(DEEP[b.k]):''}</div></details>`).join('');
+function deep(D){return D.map(v=>`<h3>${v.v}</h3>`+v.p.map(q=>`<div class="part"><b>${q.t}</b>${q.x?`<p>${q.x}</p>`:''}<ul>${q.c.map(c=>`<li>${c}</li>`).join('')}</ul>${q.d?`<p class="do"><b>Քայլ.</b> ${q.d}</p>`:''}</div>`).join('')).join('')}
+
+V.setup=()=>{const s=cfg(),dayBox=(name,arr)=>`<div class="days">${[1,2,3,4,5,6,0].map(d=>`<label for="${name}${d}"><input type="checkbox" id="${name}${d}" name="${name}" value="${d}"${arr.includes(d)?' checked':''}><span>${WDS[d]}</span></label>`).join('')}</div>`;
+  return `<h2>${S.set?'Կարգավորումներ':'Սկսենք. կարգավորիր քո օրը'}</h2>
+  <div class="card col"><div class="sect">${SIC.me}<h3>Ես</h3></div>
+  <label class="f" for="s-name">Անուն<input type="text" id="s-name" placeholder="Օրինակ՝ Արամ" value="${esc(s.name)}"></label>
+  <label class="f" for="s-fam">Ում հետ եմ ապրում<input type="text" id="s-fam" placeholder="Օրինակ՝ Անի և Մարիամ" value="${esc(s.fam)}"></label></div>
+  <div class="card col"><div class="sect">${SIC.sleep}<h3>Քուն</h3></div>
+  <div class="grid2"><label class="f" for="s-wake">Զարթնում եմ<input type="time" id="s-wake" value="${esc(s.wake)}"></label><label class="f" for="s-sleep">Քնում եմ<input type="time" id="s-sleep" value="${esc(s.sleep)}"></label></div></div>
+  <div class="card col"><div class="sect">${SIC.work}<h3>Աշխատանք</h3></div>
+  <div class="f">Աշխատանքային օրեր${dayBox('wd',s.workDays)}</div>
+  <div class="grid2"><label class="f" for="s-ws">Սկիզբ<input type="time" id="s-ws" value="${esc(s.ws)}"></label><label class="f" for="s-we">Ավարտ<input type="time" id="s-we" value="${esc(s.we)}"></label></div>
+  <label class="f" for="s-com">Ճանապարհը մեկ ուղղությամբ, րոպե<input type="number" id="s-com" min="0" max="180" inputmode="numeric" placeholder="Օրինակ՝ 60" value="${esc(s.commute)}"></label></div>
+  <div class="card col"><div class="sect">${SIC.train}<h3>Մարզում</h3></div>
+  <div class="f">Մարզման օրեր${dayBox('td',s.trainDays)}</div></div>
+  <div class="card col"><div class="sect">${SIC.bal}<h3>Հավասարակշռություն</h3></div><div class="note">Ինչ մտքեր և հիշեցումներ գան ավելի հաճախ՝ հոգու հանգստի, թե գործի և փողի մասին։</div>
+  <div class="days d3">${[['calm','Հոգի'],['eq','Հավասար'],['work','Գործ']].map(([v,t])=>`<label for="bal-${v}"><input type="radio" id="bal-${v}" name="bal" value="${v}"${(s.bal||'eq')===v?' checked':''}><span>${t}</span></label>`).join('')}</div></div>
+  ${andToggles()}<button class="btn big" data-act="save">${S.set?'Պահել':'Սկսել'}</button>${syncCard()}${instCard()}${andTools()}${deskState==='available'?`<div class="card col"><h3>Համակարգչի հավելված</h3><div class="note">Տեղադրիր որպես առանձին պատուհան՝ իր պատկերակով։ Տվյալները նույնն են, ինչ հեռախոսում։</div><button class="btn ghost" data-act="inst">Տեղադրել համակարգչում</button></div>`:deskState==='installed'?`<div class="card note">Հավելվածը տեղադրված է այս համակարգչում։</div>`:''}`};
+
+function head(){
+  const now=new Date(),p=pctOf(now),st=streak(),nm=cfg().name;
+  document.getElementById('hello').textContent=nm?'Բարև, '+nm:'Կյանքի մենթոր';
+  document.getElementById('hdate').textContent=now.getDate()+' '+MG[now.getMonth()]+(st?' · շարք՝ '+st+' օր':'');
+  const a=Math.PI*(1-p/100);document.getElementById('sun').setAttribute('cx',(32+26*Math.cos(a)).toFixed(1));document.getElementById('sun').setAttribute('cy',(36-26*Math.sin(a)).toFixed(1));
+  document.getElementById('arcp').setAttribute('stroke-dasharray',p+' 100');document.getElementById('pct').textContent=p+'%';
+}
+function render(){
+  if(!S.set&&tab!=='setup')tab='setup';
+  const v=document.getElementById('view');v.innerHTML=(V[tab]||V.today)();
+  document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',false));
+  const cur=document.querySelector('nav button[data-go="'+tab+'"]');if(cur)cur.setAttribute('aria-current','page');
+  head();
+}
+let brT=null,brN=0;
+function brStep(){const b=document.getElementById('brb'),t=document.getElementById('brt'),n=document.getElementById('brn');
+  if(brN>=12){b.className='';t.textContent='Լավ է';n.textContent='2 րոպեն ավարտվեց։ Նկատիր, ինչպես ես հիմա։';brT=null;return}
+  b.className='in';t.textContent='Ներշնչիր';n.textContent='Շունչ '+(brN+1)+' / 12 · քթով ներս, բերանով դանդաղ դուրս';
+  brT=setTimeout(()=>{b.className='';t.textContent='Արտաշնչիր';brT=setTimeout(()=>{brN++;brStep()},6000)},4000)}
+function brOpen(){clearTimeout(brT);brN=0;document.getElementById('br').hidden=false;document.getElementById('brb').className='';document.getElementById('brt').textContent='Պատրաստվիր';document.getElementById('brn').textContent='Նստիր հարմար, ուսերդ թուլացրու';brT=setTimeout(brStep,1500)}
+function brClose(){clearTimeout(brT);brT=null;document.getElementById('br').hidden=true}
+function go(t){if(!document.getElementById('br').hidden)brClose();tab=V[t]?t:'today';if(t==='today')view=new Date();try{if(location.hash!=='#'+tab)location.hash=tab}catch(e){}render();document.getElementById('view').scrollTop=0}
+
+/* ---------- Events ---------- */
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+  const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;
+  if(act==='day'){view=addD(view,+a.dataset.n);render()}
+  else if(act==='chk'){const id=iso(view),r=dayRec(id);r.done=r.done||{};if(r.done[a.dataset.k])delete r.done[a.dataset.k];else r.done[a.dataset.k]=1;r.p=pctOf(view);touch('d/'+id);
+    const on=!!r.done[a.dataset.k];a.setAttribute('aria-pressed',on);a.closest('.blk').classList.toggle('done',on);head()}
+  else if(act==='syon')codeNew().then(c=>{csShow=true;return csStart(c,false)});
+  else if(act==='syjoin')csStart((document.getElementById('sy-in')||{}).value,true);
+  else if(act==='syshow'){csShow=true;render()}
+  else if(act==='sycopy'){const t=codeFmt(cs.code);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{a.textContent='Պատճենված է ✓'}).catch(()=>{const e=document.getElementById('sy-code');if(e){const r=document.createRange();r.selectNodeContents(e);const g=getSelection();g.removeAllRanges();g.addRange(r)}})}
+  else if(act==='synow'){setSync('սինխրոնվում է…');cpull().then(()=>render())}
+  else if(act==='syoff')csStop();
+  else if(act==='pwa'&&instEv){instEv.prompt();instEv=null;render()}
+  else if(act==='breath')brOpen();
+  else if(act==='brx')brClose();
+  else if(act==='pr'){const id=iso(view),r=dayRec(id),k='pr:'+a.dataset.k;r.done=r.done||{};if(r.done[k])delete r.done[k];else r.done[k]=1;touch('d/'+id);render()}
+  else if(act==='prkeep'){(S.goals.pk=S.goals.pk||{})[a.dataset.k]=1;touch('m/goals');render()}
+  else if(act==='prdrop'){(S.goals.pn=S.goals.pn||{})[a.dataset.k]=a.dataset.m;touch('m/goals');render()}
+  else if(act==='prdel'){if(S.goals.pk)delete S.goals.pk[a.dataset.k];touch('m/goals');render()}
+  else if(act==='sub'){sub=a.dataset.k;render()}
+  else if(act==='ry'){ry=+a.dataset.k;render()}
+  else if(act==='fg'){const n=a.dataset.n;if(S.fg.done[n])delete S.fg.done[n];else S.fg.done[n]=iso(new Date());touch('m/fg');render()}
+  else if(act==='save'){const val=id=>document.getElementById(id).value,box=n=>[...document.querySelectorAll('input[name="'+n+'"]:checked')].map(x=>+x.value);
+    S.set={name:val('s-name').trim().slice(0,30),fam:val('s-fam').trim().slice(0,60),wake:val('s-wake')||DEF.wake,sleep:val('s-sleep')||DEF.sleep,workDays:box('wd'),ws:val('s-ws')||DEF.ws,we:val('s-we')||DEF.we,commute:Math.min(180,Math.max(0,+val('s-com')||0)),trainDays:box('td'),notif:(document.getElementById('s-notif')||{checked:true}).checked,hourly:(document.getElementById('s-hourly')||{checked:true}).checked,bal:(document.querySelector('input[name=bal]:checked')||{value:'eq'}).value};
+    touch('m/set');pushPlan();go('today')}
+  else if(act==='ask')ask();
+  else if(act==='nperm'&&AND){try{AND.askNotif()}catch(e){}}
+  else if(act==='ntest'&&AND){try{AND.test()}catch(e){}}
+  else if(act==='nset'&&AND){try{AND.openSettings()}catch(e){}}
+  else if(act==='inst'&&desk){Promise.resolve().then(()=>desk.install.request()).then(()=>desk.install.state()).then(s=>{deskState=s;render()}).catch(()=>{})}
+});
+document.addEventListener('input',e=>{
+  const t=e.target,d=t.dataset;if(!d)return;const now=new Date();
+  if(d.j){const id=iso(view),r=dayRec(id);r.j=r.j||{};r.j[d.j]=t.value.slice(0,1500);touch('d/'+id)}
+  else if(d.wg){const w=weekRec(weekId(now));w.g=w.g||['','',''];w.g[+d.wg]=t.value.slice(0,200);touch('w/'+w.id)}
+  else if(d.wc){const w=weekRec(weekId(now));w.c=w.c||{};if(t.checked)w.c[d.wc]=1;else delete w.c[d.wc];touch('w/'+w.id)}
+  else if(d.mg){const ym=iso(now).slice(0,7),g=S.goals.m[ym]||(S.goals.m[ym]=['','','']);g[+d.mg]=t.value.slice(0,200);touch('m/goals')}
+  else if(d.mc){const ym=iso(now).slice(0,7),c=S.goals.mc[ym]||(S.goals.mc[ym]={});if(t.checked)c[d.mc]=1;else delete c[d.mc];touch('m/goals')}
+  else if(d.yg){const y=now.getFullYear(),g=S.goals.y[y]||(S.goals.y[y]={});g[d.yg]=t.value.slice(0,600);touch('m/goals')}
+  else if(d.fn){S.fg.notes[d.fn]=t.value.slice(0,4000);touch('m/fg')}
+  else if(d.aim){S.goals.aim=t.value.slice(0,800);touch('m/goals')}
+  else if(d.fm){S.goals.fm=t.value.slice(0,800);touch('m/goals')}
+  else if(d.mp){const ym=iso(now).slice(0,7),mp=S.goals.mp||(S.goals.mp={}),c=mp[ym]||(mp[ym]={});if(t.checked)c[d.mp]=1;else delete c[d.mp];touch('m/goals')}
+  else if(d.rs||d.rq){const[k,yr]=(d.rs||d.rq).split('|'),rv=S.goals.rv||(S.goals.rv={}),o=rv[yr]||(rv[yr]={s:{},q:{}});o.s=o.s||{};o.q=o.q||{};
+    if(d.rq)o.q[k]=t.value.slice(0,1500);else{const n=Math.round(+t.value);if(t.value===''||!(n>=1&&n<=10))delete o.s[k];else o.s[k]=n;updDiff()}touch('m/goals')}
+});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==tab&&V[h]){tab=h;render()}});
+
+/* ---------- Ask the mentor ---------- */
+async function ask(){
+  const q=document.getElementById('q'),btn=document.getElementById('askbtn'),box=document.getElementById('chat');const text=(q.value||'').trim();if(!text||!sample)return;
+  const y=new Date().getFullYear(),g=S.goals.y[y]||{},goals=AREAS.map(([k,t])=>g[k]?t+': '+g[k]:'').filter(Boolean).join('; ')||'not written yet';
+  const sys='You are a personal life mentor inside the user\'s private planning app. Answer ONLY in Armenian. Be short, warm and honest: a direct answer first, then at most 3 numbered concrete steps for today. Ground the advice in ideas from these books and name the book in brackets: '+BOOKS.map(b=>b.t+' ('+b.a+')').join(', ')+'. The app\'s unified conclusion from all the books is these rules: '+RULES.map(r=>r[0]).join('; ')+'. Keep your advice consistent with them. Do not flatter and do not promise guaranteed results. You are not a therapist, doctor or financial adviser: give no diagnosis and no advice on specific investment products. For heavy, lasting distress suggest talking to a psychologist. If the user mentions wanting to harm themselves, respond with care and urge them to reach close people and local emergency help right away. The user lives with: '+(cfg().fam||'close ones')+', and wants to give them time every morning and evening and go out together. This month\'s theme in the app: '+MPLAN[new Date().getMonth()][0]+'. The user\'s definite chief aim: '+(S.goals.aim||'not written yet')+'. The user\'s goals for the year: '+goals+'.';
+  chat.push({role:'user',content:text});const msgs=chat.map((m,i)=>i===0?{role:'user',content:sys+'\n\nQuestion: '+m.content}:m);
+  const me=document.createElement('div');me.innerHTML='<b>Դու.</b> ';me.append(text);const out=document.createElement('div');out.className='ans';out.textContent='Մտածում եմ…';box.append(me,out);q.value='';btn.disabled=true;
+  try{const r=await sample(msgs,{cache:false,onText:({text})=>{out.textContent=text}});out.textContent=r.text;chat.push({role:'assistant',content:r.text})}
+  catch(e){chat.pop();out.textContent=e&&e.code==='rate_limited'?'Սահմանաչափը սպառվել է։ Փորձիր ավելի ուշ։':'Հիմա չստացվեց պատասխանել։ Փորձիր նորից։';q.value=text}
+  btn.disabled=false;
+}
+
+/* ---------- Boot ---------- */
+function start(d){
+  loadLocal();if(d&&d.S){S=Object.assign(S,d.S);fix()}
+  const h=location.hash.slice(1);tab=V[h]?h:(d&&d.tab)||'today';render();if(HOSTED)initCloud();else initDb();pushPlan();
+  if(window.claude&&window.claude.use)window.claude.use('sample').then(s=>{sample=s;const b=document.getElementById('askbox');if(s&&b)b.hidden=false}).catch(()=>{});
+  if(window.claude&&window.claude.use)window.claude.use('desktop').then(async d=>{if(!d||!d.install)return;desk=d;try{deskState=await d.install.state()}catch(e){}if(tab==='setup'&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))render()}).catch(()=>{});
+  setInterval(()=>{if(tab==='today'&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))render()},300000);
+}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({S,tab}));
+if(hot&&hot.ready)hot.ready(d=>start(d||{}));else start((hot&&hot.data)||{});
+</script>
+</body>
+</html>
