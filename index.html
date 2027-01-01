@@ -539,16 +539,19 @@ async function initDb(){
 
 /* ---------- Android app bridge: a reminder at the start of every block ---------- */
 const AND=window.Android||null;
-const HRT={work:['Կանգնիր, ձգվիր 2 րոպե, խմիր 1 բաժակ ջուր։','Ո՞րն է այս ժամի 1 գլխավոր գործը. արա միայն դա։','3 խորը շունչ. իջեցրու կարևորությունը, աշխատիր հանգիստ։','Ուղղիր մեջքը, թուլացրու ուսերը, 20 վայրկյան նայիր հեռուն։','Ստուգիր՝ անում ես կարևո՞րը, թե շտապը։','Քայլիր 2 րոպե և ջուր խմիր։'],
-  deep:['Շարունակիր նույն գործը. ոչ մի սոցցանց, ոչ մի շեղում։'],out:['Հեռախոսը մի կողմ դիր. եղիր մտերիմներիդ հետ ամբողջ ուշադրությամբ։','Հարց տուր և լսիր մինչև վերջ, առանց ընդհատելու։'],
-  free:['Ազատ ժամանակ է. հանգստացիր առանց մեղքի զգացման։','Ջուր խմիր, մի քիչ շարժվիր։'],_:['Շարունակիր. ջուր խմիր, ուղղիր մեջքը։']};
+/* Every notification names the book its advice comes from. */
+const HRT={work:[['Կանգնիր, ձգվիր 2 րոպե, խմիր 1 բաժակ ջուր։','DC'],['Ո՞րն է այս ժամի 1 գլխավոր գործը. արա միայն դա։','DC'],['3 խորը շունչ. իջեցրու կարևորությունը, աշխատիր հանգիստ։','T'],['Ուղղիր մեջքը, թուլացրու ուսերը, 20 վայրկյան նայիր հեռուն։','DC'],['Ստուգիր՝ անում ես կարևո՞րը, թե շտապը։','CV'],['Քայլիր 2 րոպե և ջուր խմիր։','SV']],
+  deep:[['Շարունակիր նույն գործը. ոչ մի սոցցանց, ոչ մի շեղում։','SV']],out:[['Հեռախոսը մի կողմ դիր. եղիր մտերիմներիդ հետ ամբողջ ուշադրությամբ։','GT'],['Հարց տուր և լսիր մինչև վերջ, առանց ընդհատելու։','GT']],
+  free:[['Ազատ ժամանակ է. հանգստացիր առանց մեղքի զգացման։','DC'],['Ջուր խմիր, մի քիչ շարժվիր։','SV']],_:[['Շարունակիր. ջուր խմիր, ուղղիր մեջքը։','SV']]},
+  HRLAST=['Վերջին ժամն է. ավարտիր սկսածը և գրիր վաղվա 1 գլխավոր գործը։','AH'],CALMPB=['SV','ET','T','DC','ET','KH','DC'],
+  bkLine=k=>BK[k]?'\n📖 «'+BK[k].t+'», '+BK[k].a:'';
 function pushPlan(){if(!AND||!S.set)return;try{
   if(S.set.notif===false){AND.setPlan('[]');return}
   const out=[],base=new Date();
   for(let i=0;i<7;i++){const d=addD(base,i),dow=d.getDay(),P=prOf(d),L=dayLesson(d),bal=S.set.bal||'eq';let hc=0;plan(cfg(),d).blocks.forEach(b=>{const put=(tm,t,x)=>out.push({d:tm>=1440?(dow+1)%7:dow,m:tm%1440,t:hm(tm)+' · '+t,x});
-    put(b.from,BL[b.id][0],b.id==='ritual'?'Շաբաթվա պրակտիկա՝ '+P.x+(L?' Օրվա միտքը՝ '+L.x+' ('+BK[L.b].t+')։':'')+' Օրվա շեշտը՝ '+DOW[dow]+'։':BL[b.id][2]+(b.id==='review'?' Նշիր՝ շաբաթվա պրակտիկան արեցի՞ր։':''));
+    put(b.from,BL[b.id][0],b.id==='ritual'?'Շաբաթվա պրակտիկա՝ '+P.x+bkLine(P.b)+(L?'\nՕրվա միտքը՝ '+L.x+bkLine(L.b):'')+'\nՕրվա շեշտը՝ '+DOW[dow]+'։':BL[b.id][2]+bkLine(BL[b.id][1])+(b.id==='review'?'\nՆշիր՝ շաբաթվա պրակտիկան արեցի՞ր։':''));
     if(b.id!=='off'&&S.set.hourly!==false)for(let k=1;b.from+60*k<=b.to-20;k++){const tm=b.from+60*k,tips=HRT[b.id]||HRT._,last=b.to-tm<=75&&b.id==='work',cm=!last&&(bal==='calm'||(bal==='work'?hc%3===2:hc%2===0));hc++;
-      if(cm)put(tm,'Հանգիստ դադար',CALMP[(hc+dow)%CALMP.length]);else put(tm,BL[b.id][0]+' · ժամ '+(k+1),(last?'Վերջին ժամն է. ավարտիր սկսածը և գրիր վաղվա 1 գլխավոր գործը։':tips[(k-1)%tips.length])+' Շաբաթվա պրակտիկա՝ '+P.x)}})}
+      if(cm){const ci=(hc+dow)%CALMP.length;put(tm,'Հանգիստ դադար',CALMP[ci]+bkLine(CALMPB[ci]))}else{const tp=last?HRLAST:tips[(k-1)%tips.length];put(tm,BL[b.id][0]+' · ժամ '+(k+1),tp[0]+bkLine(tp[1]))}}})}
   AND.setPlan(JSON.stringify(out))}catch(e){}}
 const sic=d=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
 const SIC={me:sic('<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>'),sleep:sic('<path d="M20 14.500A8 8 0 0 1 9.500 4a7 7 0 1 0 10.500 10.500z"/>'),work:sic('<rect x="3.5" y="7.500" width="17" height="12" rx="2.500"/><path d="M9 7.500V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.500M3.500 13h17"/>'),train:sic('<path d="M6.500 8v8M4 10v4M17.500 8v8M20 10v4M6.500 12h11"/>'),bal:sic('<path d="M12 4v16M8 20h8M5 8h14M5 8l-2.500 6a3 3 0 0 0 5 0zM19 8l-2.500 6a3 3 0 0 0 5 0z"/>'),cloud:sic('<path d="M7 18a4.500 4.500 0 0 1-.500-8.970A6 6 0 0 1 18 10.500a3.800 3.800 0 0 1-.500 7.500z"/>'),bell:sic('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20a2 2 0 0 0 4 0"/>')};
