@@ -30,6 +30,12 @@ public class Bridge {
         Notifier.show(c, "Կյանքի մենթոր", "Ծանուցումներն աշխատում են։");
     }
 
+    /** Time of the alarm that is set now (ms since 1970), or "0" when none is set. */
+    @JavascriptInterface
+    public String due() {
+        return String.valueOf(c.getSharedPreferences("p", 0).getLong("due", 0));
+    }
+
     @JavascriptInterface
     public String status() {
         boolean n = Build.VERSION.SDK_INT < 33

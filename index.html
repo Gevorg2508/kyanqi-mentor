@@ -23,7 +23,7 @@ h1,h2,h3{font-family:var(--disp);margin:0;text-wrap:balance;line-height:1.25}h2{
 button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(16,24,40,.04);min-width:0}
-.mute{color:var(--mute)}.tag{font-size:12px;color:var(--acc);font-weight:600}
+.mute{color:var(--mute)}.star{border:0;background:none;padding:4px 0;font-size:13px;font-weight:600;color:var(--acc);align-self:flex-start;text-align:left}.star[aria-pressed="true"]{color:var(--mute)}.hday{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:5px;min-width:0}.hday b{font-size:13.5px}.hday p{margin:0;overflow-wrap:anywhere}.hday .mine{font-size:13.5px;color:var(--mute);white-space:pre-wrap}.tag{font-size:12px;color:var(--acc);font-weight:600}
 .btn{background:var(--acc);color:var(--accink);border:1px solid var(--acc);border-radius:12px;padding:11px 14px;font-weight:600;min-height:46px;line-height:1.3;text-align:center;max-width:100%;min-width:0;transition:transform .08s,opacity .15s}.btn:active{transform:scale(.985);opacity:.9}.btn.big{min-height:52px;font-size:16px;box-shadow:0 4px 12px rgba(29,110,105,.22)}
 .btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -298,7 +298,7 @@ function prDays(d){const w=Math.min(3,wom(d)),s=new Date(d.getFullYear(),d.getMo
 const prOn=(d,k)=>!!((S.days[iso(d)]||{}).done||{})['pr:'+k];
 const prCnt=d=>{const k=prOf(d).k,a=prDays(d);return[a.filter(x=>prOn(x,k)).length,a.length]};
 function pracCards(view,isToday){const P=prOf(view),days=prDays(view),n=days.findIndex(x=>iso(x)===iso(view))+1,on=prOn(view,P.k),pk=S.goals.pk||{},pn=S.goals.pn||{};
-  let h=`<div class="card col"><span class="tag">Շաբաթվա պրակտիկա · օր ${n} / ${days.length} · ${esc(BK[P.b].t)}</span><p class="prx">${P.x}</p><div class="pdots">${days.map(x=>`<i class="${prOn(x,P.k)?'on':''}${iso(x)===iso(view)?' td':''}">${x.getDate()}</i>`).join('')}</div><button class="btn${on?' ghost':''}" data-act="pr" data-k="${P.k}" aria-pressed="${on}">${on?'Արված է ✓':'Այսօր արեցի'}</button><div class="note">Նույն 1 գործողությունը ամբողջ շաբաթ։ Շաբաթվա վերջում կորոշես՝ թողնել որպես մշտական, թե փոխել։${pk[P.k]?' Այս պրակտիկան արդեն մշտական է։':''}</div></div>`;
+  let h=`<div class="card col"><span class="tag">Շաբաթվա պրակտիկա · օր ${n} / ${days.length} · ${esc(BK[P.b].t)}</span><p class="prx">${P.x}</p>${star(P.x,P.b,'p')}<div class="pdots">${days.map(x=>`<i class="${prOn(x,P.k)?'on':''}${iso(x)===iso(view)?' td':''}">${x.getDate()}</i>`).join('')}</div><button class="btn${on?' ghost':''}" data-act="pr" data-k="${P.k}" aria-pressed="${on}">${on?'Արված է ✓':'Այսօր արեցի'}</button><div class="note">Նույն 1 գործողությունը ամբողջ շաբաթ։ Շաբաթվա վերջում կորոշես՝ թողնել որպես մշտական, թե փոխել։${pk[P.k]?' Այս պրակտիկան արդեն մշտական է։':''}</div></div>`;
   if(isToday){const pd=addD(days[0],-1),Q=prOf(pd),c=prCnt(pd);if(!pk[Q.k]&&pn[Q.k]!==iso(pd).slice(0,7)&&c[0]>0)h+=`<div class="card col"><span class="tag">Անցած շաբաթվա պրակտիկան · արված է ${c[0]} / ${c[1]} օր</span><p>${Q.x}</p><div class="grid2"><button class="btn" data-act="prkeep" data-k="${Q.k}">Թողնել որպես մշտական</button><button class="btn ghost" data-act="prdrop" data-k="${Q.k}" data-m="${iso(pd).slice(0,7)}">Չթողնել</button></div></div>`}
   const kept=Object.keys(pk).filter(k=>pk[k]&&k!==P.k);
   if(kept.length)h+=`<div class="card"><h3>Իմ մշտական պրակտիկաները</h3>${kept.map(k=>{const q=prAt(k),o=prOn(view,k);return `<div class="ck"><button class="chk" data-act="pr" data-k="${k}" aria-pressed="${o}" aria-label="Կատարված է">✓</button><span style="flex:1">${q.x}</span><button class="lnk" data-act="prdel" data-k="${k}">Հանել</button></div>`}).join('')}</div>`;
@@ -560,11 +560,31 @@ function andToggles(){if(!AND)return '';const on=!S.set||S.set.notif!==false;
 function andTools(){if(!AND)return '';let st='';try{st=AND.status()}catch(e){}
   return `<div class="card col"><h3>Ծանուցումների ստուգում</h3>
   <div class="note">${st[0]==='1'?'Ծանուցումները թույլատրված են։':'Ծանուցումները թույլատրված չեն. սեղմիր ներքևի կոճակը։'} ${st[1]==='1'?'':'Ճշգրիտ ժամի թույլտվություն չկա, հիշեցումը կարող է ուշանալ։'}</div>
+  ${(()=>{let t=0;try{t=+AND.due()}catch(e){}if(!(t>0))return '';const x=new Date(t);return `<div class="note"><b>Հաջորդ ծանուցումը՝ ${iso(x)===iso(new Date())?'այսօր':WD[x.getDay()]} ${hm(x.getHours()*60+x.getMinutes())}</b></div>`})()}
   <button class="btn ghost" data-act="nperm">Թույլատրել ծանուցումները</button><button class="btn ghost" data-act="ntest">Փորձնական ծանուցում</button><button class="btn ghost" data-act="nset">Ինքնագործարկում և մարտկոց</button>
   <div class="note">Xiaomi-ում միացրու «Автозапуск» և մարտկոցի «Нет ограничений», այլապես հիշեցումները կկտրվեն։</div></div>`}
 /* ---------- Helpers on state ---------- */
 const cfg=()=>Object.assign({},DEF,PRE,S.set||{});
-function dayRec(id){return S.days[id]||(S.days[id]={id,done:{},j:{},p:0})}
+/* A day keeps the thought it showed, so history stays true even if the book list changes later. */
+function dayRec(id){if(S.days[id])return S.days[id];const r=S.days[id]={id,done:{},j:{},p:0};if(id===iso(new Date())){const L=dayLesson(new Date());r.l=[L.b,L.x]}return r}
+const pISO=k=>{const a=k.split('-').map(Number);return new Date(a[0],a[1]-1,a[2])};
+const lessonOf=d=>{const r=S.days[iso(d)];return r&&r.l&&BK[r.l[0]]?{b:r.l[0],x:r.l[1],c:CALMB.has(r.l[0])}:dayLesson(d)};
+const fkey=x=>{let h=5381;for(let i=0;i<x.length;i++)h=(h*33^x.charCodeAt(i))>>>0;return 'f'+h.toString(36)};
+const favOn=x=>!!(S.goals.fav||{})[fkey(x)];
+const star=(x,b,t)=>{const on=favOn(x);return `<button class="star" data-act="fav" data-x="${esc(x)}" data-b="${b}" data-t="${t}" aria-pressed="${on}">${on?'★ Պահված է':'☆ Պահել'}</button>`};
+const FAVT={t:'Օրվա միտք',p:'Շաբաթվա պրակտիկա'};
+function hist(now){
+  const fav=S.goals.fav||{},fk=Object.keys(fav).filter(k=>fav[k]&&fav[k].x).sort((a,b)=>(fav[b].d||'').localeCompare(fav[a].d||''));
+  let h=`<h2>Անցածը</h2><div class="card col"><h3>★ Պահածներս</h3>${fk.length?fk.map(k=>{const f=fav[k];return `<div class="hday" style="border-top:0;padding-top:0"><span class="tag">${FAVT[f.t]||FAVT.t}${BK[f.b]?' · '+esc(BK[f.b].t):''}</span><p>${esc(f.x)}</p><button class="star" data-act="fav" data-x="${esc(f.x)}" data-b="${esc(f.b)}" data-t="${esc(f.t)}" aria-pressed="true">Հանել պահածներից</button></div>`}).join(''):'<div class="note">Դեռ դատարկ է։ Սեղմիր «☆ Պահել» ցանկացած մտքի կամ պրակտիկայի տակ, և այն կմնա այստեղ։</div>'}</div><h3>Շաբաթ առ շաբաթ</h3>`;
+  const ids=Object.keys(S.days).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort(),first=ids.length&&pISO(ids[0])<now?pISO(ids[0]):now,t0=iso(now);
+  let d=now;for(let n=0;n<80;n++){const days=prDays(d),P=prOf(d);if(iso(days[days.length-1])<iso(first))break;
+    const shown=days.filter(x=>iso(x)<=t0),c=prCnt(d),cur=n===0,wk=[...new Set(days.map(weekId))].map(w=>S.weeks[w]).filter(w=>w&&(w.g||[]).some(x=>x));
+    h+=`<details${cur?' open':''}><summary><span class="n">${days[0].getDate()}–${days[days.length-1].getDate()}</span><span>${MNM[days[0].getMonth()]} ${days[0].getFullYear()}${cur?' · այս շաբաթ':''} · պրակտիկա ${c[0]} / ${c[1]}</span></summary><div class="in">
+    <div class="hday" style="border-top:0;padding-top:0"><span class="tag">Շաբաթվա պրակտիկա · ${esc(BK[P.b].t)}</span><p><b>${P.x}</b></p>${star(P.x,P.b,'p')}</div>
+    <div class="note">Շաբաթվա շեշտը՝ ${wkFocus(days[0])}</div>${wk.length?`<div class="hday"><b>Իմ նպատակները</b>${wk.map(w=>w.g.filter(x=>x).map(x=>`<p class="mine">• ${esc(x)}</p>`).join('')).join('')}</div>`:''}
+    ${shown.slice().reverse().map(x=>{const r=S.days[iso(x)]||{},L=lessonOf(x),j=r.j||{};return `<div class="hday"><b>${WD[x.getDay()]}, ${x.getDate()} ${MG[x.getMonth()]} · ${r.p||0}%${prOn(x,P.k)?' · պրակտիկան ✓':''}</b><p>${esc(L.x)}</p><span class="tag">${esc(BK[L.b].t)}</span>${star(L.x,L.b,'t')}${j.g?`<p class="mine">Շնորհակալ եմ՝ ${esc(j.g)}</p>`:''}${j.w?`<p class="mine">Ստացվեց՝ ${esc(j.w)}</p>`:''}${j.t?`<p class="mine">Գլխավոր գործը՝ ${esc(j.t)}</p>`:''}<button class="star" data-act="open" data-d="${iso(x)}">Բացել այդ օրը ›</button></div>`}).join('')}</div></details>`;
+    d=addD(days[0],-1)}
+  return h}
 function weekRec(id){return S.weeks[id]||(S.weeks[id]={id,c:{},g:['','','']})}
 function pctOf(date){const id=iso(date),r=S.days[id];if(!r)return 0;const b=plan(cfg(),date).blocks;return Math.round(100*b.filter(x=>r.done&&r.done[x.id+'@'+x.from]).length/b.length)}
 function streak(){let n=0,d=new Date();if((S.days[iso(d)]||{}).p<60)d=addD(d,-1);while((S.days[iso(d)]||{}).p>=60){n++;d=addD(d,-1)}return n}
@@ -574,9 +594,9 @@ function fgNext(){for(let i=1;i<=FG.length;i++)if(!S.fg.done[i])return i;return 
 const V={};
 V.today=()=>{
   const now=new Date(),isToday=iso(view)===iso(now),id=iso(view),p=plan(cfg(),view),r=S.days[id]||{done:{},j:{}},nm=now.getHours()*60+now.getMinutes();
-  const L=dayLesson(view),fn=fgNext(),c0=cfg();
+  const L=lessonOf(view),fn=fgNext(),c0=cfg();
   let h=`<div class="daynav"><button data-act="day" data-n="-1" aria-label="Նախորդ օր">‹</button><h2>${isToday?'Այսօր':WD[view.getDay()]}<span class="mute" style="font:400 14px var(--body)"> · ${view.getDate()} ${MG[view.getMonth()]}</span></h2><button data-act="day" data-n="1" aria-label="Հաջորդ օր">›</button></div>
-  <div class="card lesson"><span class="tag">Օրվա միտքը · ${L.c?'հոգու համար':'գործի համար'} · ${esc(BK[L.b].t)}</span><p>${esc(L.x)}</p><div class="note" style="margin-top:8px">Շաբաթվա կանոնը · ${wkRule(view)[0]}</div></div>${CALMBTN}${pracCards(view,isToday)}${S.goals.aim?`<div class="card"><span class="tag">Իմ գլխավոր նպատակը</span><p style="margin:6px 0 0;white-space:pre-wrap">${esc(S.goals.aim)}</p><div class="note" style="margin-top:6px">Կարդա բարձրաձայն առավոտյան և քնելուց առաջ։</div></div>`:''}${ladder(view)}<div class="rail">`;
+  <div class="card lesson"><span class="tag">Օրվա միտքը · ${L.c?'հոգու համար':'գործի համար'} · ${esc(BK[L.b].t)}</span><p>${esc(L.x)}</p>${star(L.x,L.b,'t')}<div class="note" style="margin-top:8px">Շաբաթվա կանոնը · ${wkRule(view)[0]}</div></div>${CALMBTN}${pracCards(view,isToday)}${S.goals.aim?`<div class="card"><span class="tag">Իմ գլխավոր նպատակը</span><p style="margin:6px 0 0;white-space:pre-wrap">${esc(S.goals.aim)}</p><div class="note" style="margin-top:6px">Կարդա բարձրաձայն առավոտյան և քնելուց առաջ։</div></div>`:''}${ladder(view)}<div class="rail">`;
   p.blocks.forEach(b=>{const[t,bk,x]=BL[b.id],key=b.id+'@'+b.from,dn=!!(r.done&&r.done[key]),cur=isToday&&nm>=b.from&&nm<b.to;
     let more='';
     if(b.id==='ritual'){const m=RITM[b.r]||RITM[20];more='<ol class="steps">'+RIT.map((s,i)=>`<li><b>${m[i]} ր</b> ${s[0]}. ${s[1]}</li>`).join('')+'</ol>'}
@@ -592,7 +612,8 @@ V.today=()=>{
   return h};
 
 V.plan=()=>{
-  const now=new Date(),seg=`<div class="seg">${[['week','Շաբաթ'],['month','Ամիս'],['year','Տարի']].map(([k,t])=>`<button data-act="sub" data-k="${k}" aria-pressed="${sub===k}">${t}</button>`).join('')}</div>`;
+  const now=new Date(),seg=`<div class="seg">${[['week','Շաբաթ'],['month','Ամիս'],['year','Տարի'],['hist','Անցածը']].map(([k,t])=>`<button data-act="sub" data-k="${k}" aria-pressed="${sub===k}">${t}</button>`).join('')}</div>`;
+  if(sub==='hist')return seg+hist(now);
   if(sub==='week'){const wid=weekId(now),w=S.weeks[wid]||{c:{},g:['','','']},m=monday(now);
     let h=seg+`<h2>Շաբաթ</h2><div class="week">`;
     for(let i=0;i<7;i++){const d=addD(m,i),p=(S.days[iso(d)]||{}).p||0;h+=`<div class="${iso(d)===iso(now)?'td ':''}${p>=60?'ok':''}">${WDS[d.getDay()]}<b>${p}%</b></div>`}
@@ -717,6 +738,8 @@ document.addEventListener('click',e=>{
   else if(act==='prdrop'){(S.goals.pn=S.goals.pn||{})[a.dataset.k]=a.dataset.m;touch('m/goals');render()}
   else if(act==='prdel'){if(S.goals.pk)delete S.goals.pk[a.dataset.k];touch('m/goals');render()}
   else if(act==='sub'){sub=a.dataset.k;render()}
+  else if(act==='fav'){const x=a.dataset.x,k=fkey(x),f=S.goals.fav||(S.goals.fav={});f[k]=f[k]?0:{x,b:a.dataset.b,t:a.dataset.t,d:iso(new Date())};touch('m/goals');render()}
+  else if(act==='open'){view=pISO(a.dataset.d);tab='today';try{location.hash='today'}catch(e){}render();document.getElementById('view').scrollTop=0}
   else if(act==='ry'){ry=+a.dataset.k;render()}
   else if(act==='fg'){const n=a.dataset.n;if(S.fg.done[n])delete S.fg.done[n];else S.fg.done[n]=iso(new Date());touch('m/fg');render()}
   else if(act==='save'){const val=id=>document.getElementById(id).value,box=n=>[...document.querySelectorAll('input[name="'+n+'"]:checked')].map(x=>+x.value);
